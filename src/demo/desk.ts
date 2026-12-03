@@ -1,5 +1,6 @@
 // 데모 책상: 지어낸 세션들이 나를 기다리는 것과 지금 하는 일.
 // web-shop은 네 종류(decide·check·approve·answer)와 코드 리뷰(topic code-review)가 다 있고 지도도 있다. orbit-notes는 지도 없이 책상만 있다.
+// 대시보드(views)는 web-shop에 둘(하나는 오래됨), orbit-notes에 하나 있다.
 // web-shop-coupon·web-shop-mobile은 web-shop의 작업팀이다(Crew.foreman, 지도는 소장 것을 같이 쓴다).
 // 기다림 하나하나는 스냅샷의 Task로도 나간다(id desk:<crewId>:<waitId>). 답하면 책상에서도 빠진다.
 
@@ -168,6 +169,21 @@ export function buildDemoDesks(now = Date.now()): Record<string, Desk> {
           approved: "시험이 통과하면 main에 push. 운영 배포는 안 함",
         },
       ],
+      // 대시보드 둘: 하나는 방금 만들었고, 시험 기록은 9시간 전에 만들어 "오래됨"이 붙는다
+      views: [
+        {
+          id: "prs",
+          label: "PR 현황",
+          path: demoFile("pr-board.html"),
+          generatedAt: iso(now, 20),
+        },
+        {
+          id: "tests",
+          label: "시험 기록",
+          path: demoFile("test-runs.html"),
+          generatedAt: iso(now, 9 * 60),
+        },
+      ],
     },
     "orbit-notes": {
       desk: "starship-desk/1",
@@ -184,6 +200,14 @@ export function buildDemoDesks(now = Date.now()): Record<string, Desk> {
         },
       ],
       doing: [],
+      // 지도 없는 선실의 대시보드. 만든 때를 적지 않아 오래됨을 판단하지 않는다
+      views: [
+        {
+          id: "notes",
+          label: "메모 옮기기 현황",
+          path: demoFile("pr-board.html"),
+        },
+      ],
     },
     // web-shop의 작업팀 둘(현장 방식, docs/desk.md "일터"). 쿠폰팀은 소장 지도의 구역에서 일해 그 칸에 서고,
     // 모바일팀은 구역을 적지 않아 착륙선 옆에 선다.

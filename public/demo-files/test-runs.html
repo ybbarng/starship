@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시험 기록</title>
+<!-- 데모용 지어낸 대시보드. 한 파일(CSS 인라인), 바깥 주소 없음. 데모 책상에서는 9시간 전에 만든 것으로 적혀 "오래됨"이 붙는다. -->
+<style>
+  :root { color-scheme: dark; --bg:#0d1220; --line:#2a3550; --text:#e8ecf6; --dim:#97a3bd; --ok:#5ee08a; --bad:#ff8f8f; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.6 system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { font-size: 19px; margin: 0 0 12px; }
+  ol { padding-left: 20px; }
+  li { padding: 4px 0; border-bottom: 1px solid var(--line); }
+  .ok { color: var(--ok); } .bad { color: var(--bad); }
+  small { color: var(--dim); }
+</style>
+</head>
+<body>
+<main>
+  <h1>시험 기록</h1>
+  <ol>
+    <li><span class="ok">통과</span> 쿠폰 계산 단위 시험 48개 <small>· 오전 4:10</small></li>
+    <li><span class="bad">실패</span> 결제 화면 장면 시험 1개 <small>· 오전 3:52</small></li>
+    <li><span class="ok">통과</span> 장바구니 장면 시험 12개 <small>· 오전 3:30</small></li>
+  </ol>
+</main>
+</body>
+</html>

@@ -50,6 +50,7 @@ import { MAX_TEAMS, type TeamOnMap } from "./frontier/teams";
 import { SIGN_ICON } from "./labels";
 import { MapView, type MapViewProps } from "./MapView";
 import { RegionPanel } from "./RegionPanel";
+import { ViewsMenu } from "./ViewsMenu";
 
 type CabinProps = {
   crewId: string;
@@ -218,6 +219,14 @@ function CabinRoom({
               now={now}
             />
           )}
+          {/* 세션이 책상 views에 적은 대시보드. 고르면 지도 자리에 띄운다(docs/desk.md "대시보드") */}
+          <ViewsMenu
+            views={desk?.views}
+            viewing={viewing}
+            onPick={showFile}
+            now={now}
+            className={map ? "" : "ml-auto"}
+          />
         </header>
 
         {data?.problems && data.problems.length > 0 && (

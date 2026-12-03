@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  checkDesk,
   type Desk,
   deskAnswer,
   deskChoices,
@@ -8,6 +9,7 @@ import {
   deskUrl,
   parseDesk,
   summarizeDesk,
+  viewStale,
   type Waiting,
 } from "./desk";
 
@@ -533,5 +535,83 @@ describe("답해 둔 것(answers)", () => {
       waiting: 0,
       doing: 0,
     });
+  });
+});
+
+describe("대시보드(views)", () => {
+  const withViews = (views: unknown): unknown => ({
+    ...(desk([]) as object),
+    views,
+  });
+  const prs = {
+    id: "prs",
+    label: "PR 현황",
+    path: "~/work/out/pr-dashboard.html",
+    generatedAt: "2026-12-03T13:31:00+09:00",
+  };
+
+  it("없어도 되고, 있으면 그대로 읽는다", () => {
+    const none = parseDesk(desk([]));
+    expect(none.ok && "views" in none.desk).toBe(false);
+    const r = parseDesk(withViews([prs]));
+    expect(r.problems).toEqual([]);
+    expect(r.desk?.views).toEqual([prs]);
+  });
+
+  it("모르는 필드는 버린다", () => {
+    const r = parseDesk(withViews([{ ...prs, color: "red" }]));
+    expect(r.desk?.views).toEqual([prs]);
+  });
+
+  it("틀린 항목만 빼고 책상과 나머지 대시보드는 남긴다", () => {
+    const r = parseDesk(
+      withViews([
+        { id: "rel", label: "상대 경로", path: "out/a.html" },
+        { id: "png", label: "그림", path: "/tmp/a.png" },
+        { id: "", label: "id 없음", path: "/tmp/a.html" },
+        {
+          id: "old",
+          label: "날짜 틀림",
+          path: "/tmp/b.htm",
+          generatedAt: "어제",
+        },
+        prs,
+      ]),
+    );
+    expect(r.ok).toBe(true);
+    expect(r.desk?.views?.map((v) => v.id)).toEqual(["prs"]);
+    expect(r.problems).toHaveLength(4);
+    expect(r.problems[0]).toMatch(/^views\[0\] \(id rel\): path: /);
+    expect(r.problems[1]).toMatch(/^views\[1\] \(id png\): path: .*html/);
+  });
+
+  it("id가 겹치면 뒤쪽을 뺀다", () => {
+    const r = parseDesk(withViews([prs, { ...prs, label: "다른 이름" }]));
+    expect(r.desk?.views).toEqual([prs]);
+    expect(r.problems).toEqual([
+      "views[1] (id prs): id가 앞 항목과 겹쳐 뺐어요",
+    ]);
+  });
+
+  it("views가 배열이 아니면 views만 버리고 책상은 남긴다", () => {
+    const r = parseDesk(withViews({ prs }));
+    expect(r.ok).toBe(true);
+    expect(r.desk && "views" in r.desk).toBe(false);
+    expect(r.problems).toEqual(["views: 배열이어야 해요"]);
+  });
+
+  it("checkDesk는 겹친 대시보드 id를 알린다", () => {
+    const d = parseDesk(desk([])).desk as Desk;
+    expect(checkDesk({ ...d, views: [prs, prs] })).toEqual([
+      '대시보드 id "prs"가 겹쳐요',
+    ]);
+  });
+
+  it("만든 때가 6시간 넘게 지났으면 오래됨, 없으면 판단하지 않는다", () => {
+    const at = Date.parse(prs.generatedAt);
+    const H = 3_600_000;
+    expect(viewStale(prs, at + 6 * H)).toBe(false);
+    expect(viewStale(prs, at + 6 * H + 1)).toBe(true);
+    expect(viewStale({}, at + 100 * H)).toBe(false);
   });
 });

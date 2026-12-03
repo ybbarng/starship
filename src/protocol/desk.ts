@@ -120,6 +120,39 @@ export const Answered = z.object({
 });
 export type Answered = z.infer<typeof Answered>;
 
+/**
+ * 대시보드: 세션이 자기 일의 상태판으로 만든 html 한 장(2026-12-03 사용자 요청).
+ * 선실 위쪽 줄 "대시보드" 단추의 목록에 label로 보이고, 고르면 지도 자리(FilePane)에 가둬 띄운다.
+ * 파일은 /api/files의 허용 폴더·숨김·CSP 검사를 그대로 거친다(docs/files.md). 여기서는 모양만 본다.
+ */
+export const DeskView = z.object({
+  /** 책상 안에서 겹치지 않는 짧은 이름 */
+  id: z.string().min(1).max(100),
+  /** 목록에 보일 이름 */
+  label: z.string().min(1).max(200),
+  /** html 파일 경로(/ 또는 ~/로 시작, .html·.htm) */
+  path: FilePath.refine(
+    (s) => /\.html?$/i.test(s),
+    ".html이나 .htm 파일만 쓸 수 있어요",
+  ),
+  /** 그 html을 만든 때(선택). 6시간 넘게 지나면 목록에 "오래됨"이 붙는다 */
+  generatedAt: When.optional(),
+});
+export type DeskView = z.infer<typeof DeskView>;
+
+/** 대시보드가 오래됐다고 볼 나이 */
+export const VIEW_STALE_MS = 6 * 60 * 60 * 1000;
+
+/** 만든 때(generatedAt)가 지금보다 6시간 넘게 지났나. 만든 때가 없으면 판단하지 않는다(false). */
+export function viewStale(
+  v: Pick<DeskView, "generatedAt">,
+  now: number,
+): boolean {
+  if (!v.generatedAt) return false;
+  const at = parseWhen(v.generatedAt);
+  return !Number.isNaN(at) && now - at > VIEW_STALE_MS;
+}
+
 /** 책상 한 장. 모르는 필드는 버린다(같은 버전 안에서 필드를 더할 수 있게). */
 export const Desk = z.object({
   desk: z.literal(DESK_FORMAT),
@@ -128,6 +161,8 @@ export const Desk = z.object({
   doing: z.array(Doing),
   /** 답해 둔 것(선택). 읽으면 빠진다 */
   answers: z.array(Answered).optional(),
+  /** 이 세션의 대시보드(선택). 없거나 비면 선실에 단추가 없다 */
+  views: z.array(DeskView).optional(),
 });
 export type Desk = z.infer<typeof Desk>;
 
@@ -155,6 +190,11 @@ export function checkDesk(desk: Desk): string[] {
     if (answerIds.has(a.id)) problems.push(`답해 둔 것 id "${a.id}"가 겹쳐요`);
     answerIds.add(a.id);
   }
+  const viewIds = new Set<string>();
+  for (const v of desk.views ?? []) {
+    if (viewIds.has(v.id)) problems.push(`대시보드 id "${v.id}"가 겹쳐요`);
+    viewIds.add(v.id);
+  }
   return problems;
 }
 
@@ -173,6 +213,8 @@ const DeskShell = z.object({
   waiting: z.array(z.unknown()),
   doing: z.array(z.unknown()),
   answers: z.array(z.unknown()).optional(),
+  // views는 겉에서 보지 않는다: 배열이 아니어도 views만 버리고 책상은 남긴다(뒤에 붙은 선택 칸이라)
+  views: z.unknown().optional(),
 });
 
 /** 한 기다림 안에서 겹친 선택지 id는 뒤쪽만 뺀다. 그래서 decide 선택지가 2개 미만이 되면 기다림째 뺀다. */
@@ -234,6 +276,12 @@ export function parseDesk(raw: unknown): DeskParse {
       later: answeredLater,
       laterNote: "id가 앞 항목과 겹쳐 답한 때가 이른 쪽을 뺐어요",
     });
+  let views: DeskView[] | undefined;
+  if (Array.isArray(s.views))
+    views = parseEach(s.views, DeskView, "views", problems, {
+      keyOf: (v) => v.id,
+    });
+  else if (s.views !== undefined) problems.push("views: 배열이어야 해요");
   return {
     ok: true,
     desk: {
@@ -242,6 +290,7 @@ export function parseDesk(raw: unknown): DeskParse {
       waiting,
       doing,
       ...(answers ? { answers } : {}),
+      ...(views ? { views } : {}),
     },
     problems,
   };

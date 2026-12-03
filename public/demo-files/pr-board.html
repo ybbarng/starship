@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PR 현황</title>
+<!-- 데모용 지어낸 대시보드. 한 파일(CSS·JS 인라인), 바깥 주소 없음. 선실 "대시보드" 단추로 지도 자리에 뜬다(docs/desk.md "대시보드"). -->
+<style>
+  :root { color-scheme: dark; --bg:#0d1220; --card:#161d30; --line:#2a3550; --text:#e8ecf6; --dim:#97a3bd; --ok:#5ee08a; --warn:#ffcf5c; --bad:#ff8f8f; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.6 system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { font-size: 19px; margin: 0 0 4px; }
+  p.lead { color: var(--dim); margin: 0 0 16px; }
+  .tiles { display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap:10px; margin-bottom:16px; }
+  .tile { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; }
+  .tile b { display:block; font-size:24px; font-variant-numeric: tabular-nums; }
+  .tile span { color: var(--dim); font-size: 12px; }
+  table { width:100%; border-collapse: collapse; }
+  td, th { text-align:left; padding:7px 4px; border-bottom:1px solid var(--line); }
+  th { color: var(--dim); font-weight: 500; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+  #clock { color: var(--dim); font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>PR 현황</h1>
+  <p class="lead">web-shop 세션이 만든 상태판(지어낸 데이터) · <span id="clock"></span></p>
+  <div class="tiles">
+    <div class="tile"><b>3</b><span>열린 PR</span></div>
+    <div class="tile"><b class="warn">1</b><span>리뷰 기다림</span></div>
+    <div class="tile"><b class="bad">1</b><span>시험 실패</span></div>
+  </div>
+  <table>
+    <thead><tr><th>PR</th><th>제목</th><th>상태</th></tr></thead>
+    <tbody>
+      <tr><td>#231</td><td>쿠폰 입력 칸</td><td class="warn">리뷰 기다림</td></tr>
+      <tr><td>#228</td><td>결제 연출 길이</td><td class="ok">통과</td></tr>
+      <tr><td>#225</td><td>작은 화면 단추 자리</td><td class="bad">시험 실패</td></tr>
+    </tbody>
+  </table>
+</main>
+<script>
+  // 가둔 iframe에서도 스크립트는 돈다(sandbox="allow-scripts"). 바깥에는 아무것도 보내지 않는다.
+  const el = document.getElementById("clock");
+  const tick = () => { el.textContent = `지금 ${new Date().toLocaleTimeString("ko-KR")}`; };
+  tick();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>
