@@ -40,16 +40,40 @@ export const ALERT_NO_REQUEST = "신청서 없이 나간 호출이에요";
 /** 값을 건드리지 않는 인자. 하위 명령 없이 이것만 있으면 `op --version`처럼 판본·도움말만 본 호출이다 */
 const HARMLESS_ARGS = new Set(["--version", "-v", "--help", "-h", "help"]);
 
+// 하위 명령 뒤 도움말: secretary src/secure.ts isHelpOnly와 같은 기준(12-03). 고치면 둘 다 고친다.
+const HELP_FLAGS = new Set(["--help", "-h"]);
+/** 다른 프로그램을 돌리거나 파일을 쓰는 하위 명령. 도움말이라도 예외로 두지 않는다 */
+const NO_HELP_EXEMPT = new Set(["run", "plugin", "inject"]);
+/** 동사를 하나 더 받는 묶음 하위 명령(op item create 등) */
+const OP_GROUPS = new Set([
+  "account",
+  "connect",
+  "document",
+  "environment",
+  "events-api",
+  "group",
+  "item",
+  "plugin",
+  "service-account",
+  "user",
+  "vault",
+]);
+
 /**
- * 값을 건드리지 않는 호출인가. 보수적으로 하위 명령(command.sub)이 빈 글이고 인자가 모두
- * --version·-v·--help·-h·help 중 하나일 때만 그렇다. 인자가 하나도 없으면 무엇을 했는지 몰라 예외로 두지 않는다.
+ * 값을 건드리지 않는 호출인가. 보수적으로 둘 중 하나일 때만 그렇다.
+ * - 하위 명령 없이 인자가 모두 --version·-v·--help·-h·help(`op --version`). 인자가 없으면 아니다.
+ * - 하위 명령(묶음이면 동사 하나까지) 뒤에 --help·-h만 있다(`op item create --help`). `--`·다른 인자·값이 섞이거나
+ *   run·plugin·inject면 아니다(`op run -- printenv --help`는 비밀값을 넣어 다른 프로그램을 돌린다).
  */
 export function isHarmlessCall(command: SecureCall["command"]): boolean {
-  return (
-    command.sub === "" &&
-    command.args.length > 0 &&
-    command.args.every((a) => HARMLESS_ARGS.has(a))
-  );
+  const { sub, args } = command;
+  if (sub === "")
+    return args.length > 0 && args.every((a) => HARMLESS_ARGS.has(a));
+  if (NO_HELP_EXEMPT.has(sub)) return false;
+  const verb = args[0] ?? "";
+  const tail =
+    OP_GROUPS.has(sub) && /^[a-z][a-z-]*$/.test(verb) ? args.slice(1) : args;
+  return tail.length > 0 && tail.every((a) => HELP_FLAGS.has(a));
 }
 
 /**

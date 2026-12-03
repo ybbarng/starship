@@ -103,8 +103,30 @@ describe("callAlerts: 빨간 까닭", () => {
 });
 
 describe("isHarmlessCall: 보수적으로 판정", () => {
-  it("하위 명령이 있거나 다른 인자가 섞이면 아니다", () => {
-    expect(isHarmlessCall({ sub: "read", args: ["--help"] })).toBe(false);
+  // 12-03: secretary op-guard의 도움말 예외(isHelpOnly)와 같은 기준. 하위 명령(묶음이면 동사 하나) 뒤에 도움말 플래그만 있으면 도움말만 본 것이다
+  it("하위 명령 뒤에 도움말 플래그만 있으면 맞다", () => {
+    expect(isHarmlessCall({ sub: "item", args: ["create", "--help"] })).toBe(
+      true,
+    );
+    expect(isHarmlessCall({ sub: "item", args: ["--help"] })).toBe(true);
+    expect(isHarmlessCall({ sub: "read", args: ["-h"] })).toBe(true);
+  });
+
+  it("도움말 플래그가 다른 프로그램·항목 이름 자리에 있거나 값 인자가 섞이면 아니다", () => {
+    for (const command of [
+      { sub: "run", args: ["--", "printenv", "--help"] },
+      { sub: "plugin", args: ["run", "--", "gh", "--help"] },
+      { sub: "inject", args: ["-i", "t.tpl", "--help"] },
+      { sub: "item", args: ["get", "--", "--help"] },
+      { sub: "item", args: ["get", "MyItem", "--help"] },
+      { sub: "read", args: [REF, "--help"] },
+      { sub: "item", args: ["get", "Test", "--reveal", "-h"] },
+      { sub: "item", args: ["create"] },
+    ])
+      expect(isHarmlessCall(command)).toBe(false);
+  });
+
+  it("하위 명령이 있는데 다른 인자가 섞이면 아니다", () => {
     expect(isHarmlessCall({ sub: "", args: ["--version", REF] })).toBe(false);
     expect(isHarmlessCall({ sub: "", args: ["--help=1"] })).toBe(false);
     expect(isHarmlessCall({ sub: " ", args: ["-v"] })).toBe(false);
