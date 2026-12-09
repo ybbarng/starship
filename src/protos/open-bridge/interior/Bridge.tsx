@@ -87,7 +87,7 @@ export function BridgeDeck({
         ▲ 조종석으로
       </button>
       <div
-        className="pointer-events-none absolute text-[8.5px] text-white/40"
+        className="pointer-events-none absolute text-[8.5px] text-white/50"
         style={{ left: consoleX + 104, top: f - 27 }}
       >
         내 자리
@@ -120,7 +120,7 @@ export function BridgeDeck({
         </div>
       </div>
       <div
-        className="pointer-events-none absolute text-[8.5px] text-white/40"
+        className="pointer-events-none absolute text-[8.5px] text-white/50"
         style={{ left: commsX + 8, top: f - 27 }}
       >
         통신 콘솔 · 교신은 아래 도킹 베이에서

@@ -98,7 +98,7 @@ export function NavInstrument({
           type="button"
           onClick={() => setUi({ folded: false })}
           aria-label="항법 계기 펼치기"
-          className="ml-0.5 rounded px-1 text-[11px] text-white/45 hover:bg-white/10 hover:text-white"
+          className="ml-0.5 rounded px-1 text-[11px] text-white/50 hover:bg-white/10 hover:text-white"
         >
           ▾
         </button>
@@ -137,7 +137,7 @@ export function NavInstrument({
         </button>
       </header>
       {!t.traveling && (
-        <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-white/45">
+        <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-white/50">
           {dest.fact}
         </p>
       )}
@@ -159,12 +159,12 @@ export function NavInstrument({
         )}
         <Row label="교신 지연" title="지구까지 빛이 가는 시간(편도)">
           {lightTime(t.earthKm)}
-          <span className="ml-1 text-white/35">편도</span>
+          <span className="ml-1 text-white/50">편도</span>
         </Row>
         <Row label="한국 시각">
           <span suppressHydrationWarning>{time}</span>
           <span
-            className="ml-1.5 font-sans text-white/45"
+            className="ml-1.5 font-sans text-white/50"
             suppressHydrationWarning
           >
             {date}
@@ -259,7 +259,7 @@ function Row({
         {label}
       </dt>
       <dd
-        className={`${VALUE} self-baseline truncate ${dim ? "font-sans text-[10.5px] text-white/30" : ""}`}
+        className={`${VALUE} self-baseline truncate ${dim ? "font-sans text-[10.5px] text-white/50" : ""}`}
       >
         {children}
       </dd>
@@ -365,7 +365,7 @@ function Speedometer({
           <div className="font-mono text-[15px] font-medium tabular-nums text-[#c9f1ff]">
             {formatSpeed(speedKmS)}
           </div>
-          <div className="font-mono text-[10.5px] tabular-nums text-white/45">
+          <div className="font-mono text-[10.5px] tabular-nums text-white/50">
             {compact.format(Math.round(speedKmS))} km/s
           </div>
         </div>

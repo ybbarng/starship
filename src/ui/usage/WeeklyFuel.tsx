@@ -89,7 +89,7 @@ export function WeeklyFuelBand() {
         <span className="font-mono text-[10px] tracking-[0.25em] text-[#7ce0ff]/55">
           WEEKLY FUEL · 주간 연료
         </span>
-        <span className="ml-auto font-mono text-[10.5px] text-white/35">
+        <span className="ml-auto font-mono text-[10.5px] text-white/50">
           {shown.demo ? "데모 · 지어낸 값" : "계정 한도 · 본부 값"}
           {at !== undefined && ` · ${agoText(at, now)} 값`}
           {shown.held
@@ -195,7 +195,7 @@ function MainLimit({
               {AREA_LABEL[a]} {Math.round(split.parts[a])}%
             </span>
           ))}
-          <span className="text-white/30">
+          <span className="text-white/50">
             · 남은 {pct.left}를 업무·개인·기타가 나눠 써요(몫은 근사)
           </span>
         </p>
@@ -227,7 +227,7 @@ export function SmallLimit({ limit, now }: { limit: UsageLimit; now: number }) {
           }}
         />
       </span>
-      <span className="text-white/45">{resetLine(limit, now)}</span>
+      <span className="text-white/50">{resetLine(limit, now)}</span>
     </div>
   );
 }

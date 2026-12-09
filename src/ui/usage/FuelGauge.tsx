@@ -67,7 +67,7 @@ export function FuelGauge() {
           </text>
         </svg>
         <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="flex items-baseline justify-between text-[9.5px] font-semibold tracking-[0.22em] text-white/35">
+          <span className="flex items-baseline justify-between text-[9.5px] font-semibold tracking-[0.22em] text-white/50">
             연료 · 속도
             <span className="font-mono tracking-normal text-[#ffc46b] [text-shadow:0_0_6px_rgba(255,180,92,0.5)]">
               오늘 {data ? tokens(data.total.output) : "-"}
@@ -77,7 +77,7 @@ export function FuelGauge() {
             const v = data?.burn.perMin[a] ?? 0;
             return (
               <span key={a} className="flex items-center gap-1.5">
-                <span className="w-7 shrink-0 text-[9.5px] text-white/45">
+                <span className="w-7 shrink-0 text-[9.5px] text-white/50">
                   {AREA_LABEL[a]}
                 </span>
                 <span className="relative h-[5px] flex-1 overflow-hidden rounded-full bg-white/[0.06]">

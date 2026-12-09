@@ -715,7 +715,7 @@ export function FrontierView({
           className="pointer-events-none absolute bottom-2 left-3 max-w-[46%] rounded bg-black/60 px-2 py-0.5 text-[11.5px] leading-snug backdrop-blur-[2px]"
           title={map.goal}
         >
-          <span className="text-white/45">
+          <span className="text-white/50">
             {planetFor(crew?.id ?? map.title).name} · 착륙선 목표 ·{" "}
           </span>
           <span className="text-white/75">{clip(map.goal, 40)}</span>

@@ -229,7 +229,7 @@ export function HatchModal({
                 </a>
               )
             )}
-            <p className="mt-3 text-xs text-white/40">
+            <p className="mt-3 text-xs text-white/50">
               풀어주면 이 배는 떠나고 포트가 비어요.
             </p>
           </div>

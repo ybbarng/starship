@@ -26,7 +26,7 @@ export function TaskList({
           className="rounded-lg border border-white/10 bg-white/[0.03] p-3"
         >
           <div className="flex flex-wrap items-center gap-1.5 text-xs text-white/55">
-            <span className="w-5 text-white/35 tabular-nums">{i + 1}</span>
+            <span className="w-5 text-white/50 tabular-nums">{i + 1}</span>
             <ContextTag context={t.context} />
             <span className="text-white/80">{crewName(t, crewById)}</span>
             <span>· {t.from}</span>
@@ -87,13 +87,13 @@ export function GaugeList({ gauges, now }: { gauges: Gauge[]; now: number }) {
             <div className="flex items-baseline gap-2 text-[14px]">
               <span className="font-medium text-white/90">{g.label}</span>
               <span
-                className={`text-[12px] ${g.status === "error" ? "text-[#ff8f8f]" : g.status === "warn" ? "text-[#ffcf5c]" : "text-white/45"}`}
+                className={`text-[12px] ${g.status === "error" ? "text-[#ff8f8f]" : g.status === "warn" ? "text-[#ffcf5c]" : "text-white/50"}`}
               >
                 {GAUGE_WORD[g.status]}
                 {g.value ? ` · ${g.value}` : ""}
               </span>
               {g.at && (
-                <span className="ml-auto text-[11px] text-white/35">
+                <span className="ml-auto text-[11px] text-white/50">
                   {ago(g.at, now)} 전
                 </span>
               )}

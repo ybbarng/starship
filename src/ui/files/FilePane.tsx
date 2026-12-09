@@ -89,7 +89,7 @@ export function FilePane({
           data-file-pane-reload
           onClick={reload}
           title="파일이 바뀌면 저절로 다시 읽어요"
-          className="shrink-0 text-[11.5px] text-white/45 hover:text-white/80 hover:underline"
+          className="shrink-0 text-[11.5px] text-white/50 hover:text-white/80 hover:underline"
         >
           다시 읽기 ↻
         </button>
@@ -98,7 +98,7 @@ export function FilePane({
           target="_blank"
           rel="noopener noreferrer"
           data-file-pane-tab
-          className="shrink-0 text-[11.5px] text-white/45 hover:text-white/80 hover:underline"
+          className="shrink-0 text-[11.5px] text-white/50 hover:text-white/80 hover:underline"
         >
           새 탭으로 ↗
         </a>

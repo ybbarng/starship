@@ -107,7 +107,7 @@ export function FileButtons({ path }: { path: string }) {
       className="inline-flex min-w-0 max-w-full items-center gap-1.5 whitespace-nowrap"
     >
       <span
-        className="min-w-0 max-w-[14rem] truncate text-[11px] text-white/45"
+        className="min-w-0 max-w-[14rem] truncate text-[11px] text-white/50"
         title={path}
       >
         {baseName(path)}

@@ -205,7 +205,7 @@ export function MdView({ path }: { path: string }) {
           {path && (
             <p
               data-md-path
-              className="w-full font-mono text-[11px] break-all text-white/40"
+              className="w-full font-mono text-[11px] break-all text-white/50"
             >
               {path}
             </p>
@@ -215,7 +215,7 @@ export function MdView({ path }: { path: string }) {
 
       <div className="mx-auto max-w-[72ch]">
         {load.state === "loading" && (
-          <p className="text-white/40">불러오는 중…</p>
+          <p className="text-white/50">불러오는 중…</p>
         )}
         {load.state === "error" && (
           <p

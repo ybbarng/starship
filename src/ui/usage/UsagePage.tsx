@@ -72,7 +72,7 @@ export function UsagePage() {
             FUEL LOG BOOK
           </span>
           <span className="text-[15px] font-semibold">연료 기록 노트</span>
-          <span className="text-[12px] text-white/45">
+          <span className="text-[12px] text-white/50">
             · 항해 일지(토큰 사용량)
           </span>
         </h1>
@@ -139,7 +139,7 @@ function Meta({
 }) {
   const m = data.meta;
   return (
-    <span className="ml-auto flex flex-wrap items-center gap-x-3 text-[11.5px] text-white/40">
+    <span className="ml-auto flex flex-wrap items-center gap-x-3 text-[11.5px] text-white/50">
       {m.source === "demo" ? (
         <span className="rounded bg-[#ffd84a]/15 px-1.5 py-0.5 font-semibold text-[#ffd84a]">
           데모 · 지어낸 숫자예요
@@ -210,7 +210,7 @@ function Body({ data }: { data: UsageResponse }) {
 
       <section data-usage-projects>
         <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-white/55">
-          <h2 className="text-[10.5px] font-semibold tracking-[0.18em] text-white/40">
+          <h2 className="text-[10.5px] font-semibold tracking-[0.18em] text-white/50">
             승무원별 연료 소비 {projects.length}
           </h2>
           <Pills
@@ -237,7 +237,7 @@ function Body({ data }: { data: UsageResponse }) {
         </div>
         <div className={`overflow-x-auto rounded-lg ${cockpit.bay}`}>
           <table className="w-full min-w-[860px] text-[12.5px] tabular-nums">
-            <thead className="bg-white/[0.03] text-[11px] text-white/45">
+            <thead className="bg-white/[0.03] text-[11px] text-white/50">
               <tr>
                 <th className="w-8 px-2 py-1.5 text-right font-normal">#</th>
                 <th className="px-2 py-1.5 text-left font-normal">프로젝트</th>
@@ -274,7 +274,7 @@ function Body({ data }: { data: UsageResponse }) {
                 <tr>
                   <td
                     colSpan={10}
-                    className="px-3 py-6 text-center text-white/40"
+                    className="px-3 py-6 text-center text-white/50"
                   >
                     이 기간에 쓴 것이 없어요
                   </td>
@@ -312,7 +312,7 @@ function AreaCard({
   const row = (name: string, plain: string, v: number, hint?: string) => (
     <div className="flex justify-between gap-2" title={hint}>
       <span className="text-white/50">
-        {name} <span className="text-white/30">{plain}</span>
+        {name} <span className="text-white/50">{plain}</span>
       </span>
       <span className="text-white/80">{tokens(v)}</span>
     </div>
@@ -349,7 +349,7 @@ function AreaCard({
             {label} 탱크
           </span>
           {share !== undefined && (
-            <span className="font-mono text-[11px] text-white/45">
+            <span className="font-mono text-[11px] text-white/50">
               {Math.round(share * 100)}%
             </span>
           )}
@@ -358,7 +358,7 @@ function AreaCard({
           <span className="font-mono text-[24px] font-semibold tabular-nums">
             {tokens(t.output)}
           </span>
-          <span className="text-[11.5px] text-white/45">추진 연소(출력)</span>
+          <span className="text-[11.5px] text-white/50">추진 연소(출력)</span>
         </div>
         <div className="text-[12px] text-white/60 tabular-nums">
           연료비 추정 {usd(t.cost)} · 점화 {t.requests.toLocaleString("ko-KR")}
@@ -392,7 +392,7 @@ function Days({ data }: { data: UsageResponse }) {
   );
   return (
     <section data-usage-days>
-      <h2 className="mb-2 text-[10.5px] font-semibold tracking-[0.18em] text-white/40">
+      <h2 className="mb-2 text-[10.5px] font-semibold tracking-[0.18em] text-white/50">
         항해 일지 · 날마다 추진 연소(출력)
       </h2>
       <div
@@ -423,7 +423,7 @@ function Days({ data }: { data: UsageResponse }) {
                   ) : null,
                 )}
               </div>
-              <div className="mt-1 truncate text-center text-[9.5px] text-white/35">
+              <div className="mt-1 truncate text-center text-[9.5px] text-white/50">
                 {d.day.slice(8)}
               </div>
             </div>
@@ -458,7 +458,7 @@ function ProjectRows({
         onClick={onToggle}
         className="cursor-pointer border-t border-white/[0.05] hover:bg-white/[0.03]"
       >
-        <td className="px-2 py-1.5 text-right text-white/35">{rank}</td>
+        <td className="px-2 py-1.5 text-right text-white/50">{rank}</td>
         <td className="max-w-[260px] px-2 py-1.5" title={p.path ?? p.key}>
           {/* 표는 자동 배치라 칸 너비만으로는 줄지 않는다. 안쪽 줄에도 상한을 두고 이름만 줄인다 */}
           <span className="flex max-w-[260px] min-w-0 items-center gap-1.5">
@@ -473,7 +473,7 @@ function ProjectRows({
             >
               {p.name}
             </span>
-            <span className="shrink-0 text-[10.5px] text-white/30">
+            <span className="shrink-0 text-[10.5px] text-white/50">
               {open ? "▾" : "▸"}
             </span>
             {cabin && (
@@ -520,7 +520,7 @@ function ProjectRows({
             <td />
             <td className="py-1 pr-2 pl-6 text-white/55" title={s.id}>
               <code className="text-white/70">{s.id.slice(0, 8)}</code>{" "}
-              <span className="text-white/35">
+              <span className="text-white/50">
                 {when(s.first)} ~ {when(s.last)}
                 {now - s.last < 10 * 60_000 && (
                   <span className="ml-1 text-[#5ee08a]">지금 일하는 중</span>
@@ -531,13 +531,13 @@ function ProjectRows({
             <td className="px-2 py-1 text-right text-white/50">
               {s.requests.toLocaleString("ko-KR")}
             </td>
-            <td className="px-2 py-1 text-right text-white/40">
+            <td className="px-2 py-1 text-right text-white/50">
               {tokens(s.input)}
             </td>
-            <td className="px-2 py-1 text-right text-white/40">
+            <td className="px-2 py-1 text-right text-white/50">
               {tokens(s.cacheWrite)}
             </td>
-            <td className="px-2 py-1 text-right text-white/40">
+            <td className="px-2 py-1 text-right text-white/50">
               {tokens(s.cacheRead)}
             </td>
             <td className="px-2 py-1 text-right text-white/75">
@@ -550,7 +550,7 @@ function ProjectRows({
           </tr>
         ))}
       {open && p.sessions.length > 20 && (
-        <tr className="bg-white/[0.015] text-[11px] text-white/35">
+        <tr className="bg-white/[0.015] text-[11px] text-white/50">
           <td />
           <td colSpan={9} className="py-1 pl-6">
             세션 {p.sessions.length - 20}개 더 있어요(출력이 작은 순)
@@ -564,7 +564,7 @@ function ProjectRows({
 function Models({ data }: { data: UsageResponse }) {
   return (
     <section>
-      <h2 className="mb-2 text-[10.5px] font-semibold tracking-[0.18em] text-white/40">
+      <h2 className="mb-2 text-[10.5px] font-semibold tracking-[0.18em] text-white/50">
         엔진별(모델)
       </h2>
       <table className="w-full text-[12px] tabular-nums">
@@ -598,7 +598,7 @@ function Limits({ accountSwitch }: { accountSwitch?: string }) {
       data-usage-limits
       className="rounded-md border border-white/[0.07] bg-white/[0.02] px-4 py-3 text-[12px] leading-relaxed text-white/60"
     >
-      <h2 className="mb-1.5 text-[10.5px] font-semibold tracking-[0.18em] text-white/40">
+      <h2 className="mb-1.5 text-[10.5px] font-semibold tracking-[0.18em] text-white/50">
         계기 읽는 법
       </h2>
       <ul className="list-disc space-y-1 pl-4">

@@ -125,7 +125,7 @@ export function DockDeck({
               </button>
             ) : (
               <div
-                className="pointer-events-none absolute flex items-end justify-center rounded-md border border-dashed border-white/10 pb-3 text-[9px] text-white/30"
+                className="pointer-events-none absolute flex items-end justify-center rounded-md border border-dashed border-white/10 pb-3 text-[9px] text-white/50"
                 style={{
                   left: cx - pitch / 2 + 6,
                   width: pitch - 12,
@@ -163,7 +163,7 @@ export function DockDeck({
           height: f - d.top - 30,
         }}
       >
-        <div className="text-[8.5px] leading-[11px] font-semibold tracking-wider text-white/45">
+        <div className="text-[8.5px] leading-[11px] font-semibold tracking-wider text-white/50">
           기관 계기
         </div>
         <ul data-scroll-inside className="max-h-[70px] overflow-auto">
@@ -181,7 +181,7 @@ export function DockDeck({
                 {g.label}
               </span>
               {g.value && (
-                <span className="shrink-0 font-mono text-white/45">
+                <span className="shrink-0 font-mono text-white/50">
                   {g.value}
                 </span>
               )}

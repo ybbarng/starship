@@ -150,7 +150,7 @@ export function ViewsMenu({
             >
               <span className="min-w-0 flex-1 truncate">{v.label}</span>
               {v.made && (
-                <span className="shrink-0 text-[11px] text-white/40">
+                <span className="shrink-0 text-[11px] text-white/50">
                   {v.made}
                 </span>
               )}

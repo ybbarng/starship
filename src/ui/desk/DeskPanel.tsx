@@ -58,10 +58,10 @@ export function DeskPanel({
   return (
     <div data-desk className="flex flex-col gap-3 text-[13px]">
       <div className="flex items-baseline justify-between">
-        <h3 className="text-[10.5px] font-semibold tracking-[0.18em] text-white/35">
+        <h3 className="text-[10.5px] font-semibold tracking-[0.18em] text-white/50">
           나를 기다리는 것 {desk.waiting.length}
         </h3>
-        <span className="text-[11px] text-white/35">
+        <span className="text-[11px] text-white/50">
           책상 갱신 {agoLabel(updated, now)}
         </span>
       </div>
@@ -76,10 +76,10 @@ export function DeskPanel({
           />
         ))
       ) : (
-        <p className="text-white/40">없어요. 세션이 혼자 일하는 중이에요.</p>
+        <p className="text-white/50">없어요. 세션이 혼자 일하는 중이에요.</p>
       )}
 
-      <h3 className="mt-2 text-[10.5px] font-semibold tracking-[0.18em] text-white/35">
+      <h3 className="mt-2 text-[10.5px] font-semibold tracking-[0.18em] text-white/50">
         지금 하는 일 {desk.doing.length}
       </h3>
       {desk.doing.length ? (
@@ -95,14 +95,14 @@ export function DeskPanel({
                 {d.approved && (
                   <span
                     data-desk-approved
-                    className="mt-0.5 block text-[11.5px] whitespace-pre-line text-white/45"
+                    className="mt-0.5 block text-[11.5px] whitespace-pre-line text-white/50"
                   >
                     승인받은 것 · {d.approved}
                   </span>
                 )}
               </span>
               {d.since && (
-                <span className="shrink-0 text-[11px] text-white/35">
+                <span className="shrink-0 text-[11px] text-white/50">
                   {agoLabel(parseWhen(d.since), now)}
                 </span>
               )}
@@ -110,7 +110,7 @@ export function DeskPanel({
           ))}
         </ul>
       ) : (
-        <p className="text-white/40">적힌 일이 없어요</p>
+        <p className="text-white/50">적힌 일이 없어요</p>
       )}
     </div>
   );
@@ -205,7 +205,7 @@ function WaitCard({
             </span>
           )}
           {wait.since && (
-            <span className="ml-auto text-white/35">
+            <span className="ml-auto text-white/50">
               {agoLabel(parseWhen(wait.since), now)}부터
             </span>
           )}
@@ -309,7 +309,7 @@ function WaitCard({
                     ? "덧붙일 말(선택) · 안을 고르면 함께 가요"
                     : "덧붙일 말(선택)"
               }
-              className="resize-none rounded border border-white/[0.1] bg-black/30 px-2 py-1 text-[12.5px] text-white/90 placeholder:text-white/30 focus:border-white/30 focus:outline-none"
+              className="resize-none rounded border border-white/[0.1] bg-black/30 px-2 py-1 text-[12.5px] text-white/90 placeholder:text-white/50 focus:border-white/30 focus:outline-none"
             />
             <div className="flex flex-wrap items-center gap-1.5">
               {wait.type === "check" && [
@@ -347,7 +347,7 @@ function WaitCard({
                   type="button"
                   disabled={act.pending}
                   onClick={() => void snooze()}
-                  className="ml-auto rounded px-2 py-1 text-[11.5px] text-white/45 hover:bg-white/[0.06] hover:text-white/75"
+                  className="ml-auto rounded px-2 py-1 text-[11.5px] text-white/50 hover:bg-white/[0.06] hover:text-white/75"
                 >
                   1시간 미루기
                 </button>
@@ -355,14 +355,14 @@ function WaitCard({
             </div>
           </div>
         ) : (
-          <p data-wait-noanswer className="text-[11.5px] text-white/40">
+          <p data-wait-noanswer className="text-[11.5px] text-white/50">
             아직 답할 수 없어요(할 일이 아직 안 왔어요)
           </p>
         )}
 
         {wait.after && (
           <p className="border-t border-white/[0.06] pt-1.5 text-[11.5px] text-white/50">
-            <span className="text-white/35">답하면 · </span>
+            <span className="text-white/50">답하면 · </span>
             {wait.after}
           </p>
         )}

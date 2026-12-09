@@ -54,7 +54,7 @@ export function GazeLayer({
       >
         <span aria-hidden>◂</span>
         조종석으로
-        <kbd className="rounded border border-white/15 px-1 font-mono text-[10px] text-white/40">
+        <kbd className="rounded border border-white/15 px-1 font-mono text-[10px] text-white/50">
           Esc
         </kbd>
       </button>

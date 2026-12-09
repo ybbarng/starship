@@ -64,10 +64,10 @@ export function HailChips({
                 >
                   {h.from.name}
                 </span>
-                <span className="truncate text-white/35">
+                <span className="truncate text-white/50">
                   · {sourceLabel(h.source)}
                 </span>
-                <span className="ml-auto shrink-0 font-mono tabular-nums text-white/35">
+                <span className="ml-auto shrink-0 font-mono tabular-nums text-white/50">
                   {ago(h.since, now)}
                 </span>
               </span>
@@ -84,7 +84,7 @@ export function HailChips({
         <button
           type="button"
           onClick={() => onOpen(hails[MAX_CHIPS]?.id ?? "")}
-          className="pointer-events-auto rounded px-2 text-[11px] text-white/45 hover:text-white"
+          className="pointer-events-auto rounded px-2 text-[11px] text-white/50 hover:text-white"
         >
           교신 {more}통 더
         </button>
@@ -132,7 +132,7 @@ export function HailScreen({
         <span className="font-semibold tracking-wide text-white/90">
           교신 수신 중
         </span>
-        <span className="truncate text-white/40">· {BRIDGE_NAME[bridge]}</span>
+        <span className="truncate text-white/50">· {BRIDGE_NAME[bridge]}</span>
         <span className="ml-auto flex shrink-0 items-center gap-0.5 text-white/50">
           {count > 1 && (
             <>

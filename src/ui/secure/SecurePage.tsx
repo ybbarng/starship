@@ -50,7 +50,7 @@ export function SecurePage() {
             SECURE ZONE
           </span>
           <span className="text-[15px] font-semibold">보안 구역</span>
-          <span className="text-[12px] text-white/45">
+          <span className="text-[12px] text-white/50">
             · 1Password 신청서와 호출 기록
           </span>
         </h1>
@@ -85,7 +85,7 @@ export function SecurePage() {
 
 function Source({ data, failed }: { data: SecureResponse; failed: boolean }) {
   return (
-    <span className="ml-auto flex flex-wrap items-center gap-x-3 text-[11.5px] text-white/40">
+    <span className="ml-auto flex flex-wrap items-center gap-x-3 text-[11.5px] text-white/50">
       {data.source === "demo" ? (
         <span className="rounded bg-[#ffd84a]/15 px-1.5 py-0.5 font-semibold text-[#ffd84a]">
           데모 · 지어낸 기록이에요
@@ -163,7 +163,7 @@ function Body({ log }: { log: SecureLog }) {
       />
 
       {log.problems && (
-        <details className="text-[12px] text-white/45">
+        <details className="text-[12px] text-white/50">
           <summary className="cursor-pointer">
             형식이 틀려 뺀 기록 {log.problems.length}건
           </summary>
@@ -182,7 +182,7 @@ function Body({ log }: { log: SecureLog }) {
 function UnackedCount({ count }: { count: number }) {
   if (count === 0)
     return (
-      <span data-secure-unacked={0} className="text-[12.5px] text-white/40">
+      <span data-secure-unacked={0} className="text-[12.5px] text-white/50">
         확인 안 한 빨간 줄 없음
       </span>
     );
@@ -320,7 +320,7 @@ function History({
             </span>
           )}
           {ackedCount > 0 && (
-            <span className="text-white/45">
+            <span className="text-white/50">
               확인함으로 표시해 흐리게 둔 줄 {ackedCount}건.
             </span>
           )}

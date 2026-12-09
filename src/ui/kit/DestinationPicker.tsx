@@ -193,7 +193,7 @@ function DestinationButton({
         )}
       </div>
       {showGroup && (
-        <div className="text-[11px] text-white/40">
+        <div className="text-[11px] text-white/50">
           {d.group}
           {d.en && d.en !== d.ko ? ` · ${d.en}` : ""}
         </div>
