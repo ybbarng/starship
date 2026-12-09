@@ -16,6 +16,7 @@ import {
 } from "react";
 import { useAct, useBridgeStatus, useCrewDesk } from "@/data/hooks";
 import { useSent } from "@/data/sent";
+import { useToast } from "@/data/toast";
 import type { Desk } from "@/protocol/desk";
 import type { Context, Crew, Task } from "@/protocol/v1";
 import { AnswerList } from "@/ui/desk/Answers";
@@ -852,6 +853,7 @@ function FoldBar({
 }) {
   const act = useAct();
   const mark = useSent((s) => s.mark);
+  const toast = useToast((s) => s.show);
   const plan = useMemo(
     () => recommendedPlan(folded, crewId, desk),
     [folded, crewId, desk],
@@ -870,6 +872,11 @@ function FoldBar({
       setBulk({ phase: "sending", total: p.sends.length, done: sent + failed });
     }
     setBulk({ phase: "done", sent, failed, skipped: p.skipped.length });
+    // 다 보내 묶음이 비면 다른 묶음으로 넘어가 결과 줄이 사라진다. 그래도 몇 건 보냈는지 알게 한 줄 더 띄운다
+    toast(
+      `추천대로 ${sent}건 보냈어요${p.skipped.length ? ` · 추천이 없어 건너뜀 ${p.skipped.length}건` : ""}${failed ? ` · 못 보냄 ${failed}건` : ""}`,
+      failed ? "error" : "ok",
+    );
   };
   return (
     <li data-inbox-fold className="list-none">
