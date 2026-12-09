@@ -9,6 +9,7 @@ import type { Task } from "@/protocol/v1";
  * - blocks: 세션이 이것 때문에 멈췄다(waiting.blocks)
  * - outbound: 바깥으로 나가는 일의 승인(approve, 또는 "물을 까닭: 바깥으로 나감")
  * - only-you: 사용자만 아는 정보를 묻는다("물을 까닭: 사용자만 아는 정보", 또는 글로 답하는 answer)
+ * - irreversible: 삭제하거나 되돌리기 어려운 일("물을 까닭: 삭제|되돌리기 어려움"). "모두 추천대로"에 섞이지 않게 펼친다
  * - outside: 책상 밖에서 온 일(사람의 부름·경보·GitHub 리뷰 요청). 세션이 거른 카드가 아니라서 접지 않는다
  * - unknown: 책상을 아직 못 읽었거나 책상에서 그 기다림을 못 찾았다. 놓치지 않게 펼친다
  */
@@ -16,6 +17,7 @@ export type MustSee =
   | "blocks"
   | "outbound"
   | "only-you"
+  | "irreversible"
   | "outside"
   | "unknown";
 
@@ -45,6 +47,8 @@ export function mustSee(
   if (reason !== undefined) {
     if (reason.startsWith("바깥으로 나감")) return "outbound";
     if (reason.startsWith("사용자만 아는")) return "only-you";
+    if (reason.startsWith("삭제") || reason.startsWith("되돌리기 어려움"))
+      return "irreversible";
     return null;
   }
   // 까닭 줄이 없는 것: 승인은 바깥 일 승인(책상 형식의 approve), 글로 답하기는 세션이 추천을 낼 수 없는 질문

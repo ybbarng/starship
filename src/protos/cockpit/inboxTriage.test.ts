@@ -107,14 +107,19 @@ describe("꼭 볼 까닭", () => {
     expect(mustSee(taskOf(w), w, true)).toBeNull();
   });
 
-  it("삭제를 묻는 승인도 바깥 일이 아니라서 접는다", () => {
+  it("삭제를 묻는 승인은 모두 추천대로에 섞이지 않게 꼭 본다", () => {
     const w: Waiting = {
       id: "drop",
       type: "approve",
       title: "옛 메모 지우기",
       detail: "물을 까닭: 삭제",
     };
-    expect(mustSee(taskOf(w), w, true)).toBeNull();
+    expect(mustSee(taskOf(w), w, true)).toBe("irreversible");
+  });
+
+  it("되돌리기 어려운 고르기는 꼭 본다", () => {
+    const w = decide("a", "물을 까닭: 되돌리기 어려움(공개 저장소 기록)");
+    expect(mustSee(taskOf(w), w, true)).toBe("irreversible");
   });
 
   it("까닭 줄이 없는 승인은 바깥 일 승인으로 보고 꼭 본다", () => {
