@@ -26,7 +26,7 @@ export type MustSee =
 export function askReason(detail: string | undefined): string | undefined {
   const first = (detail ?? "").split("\n", 1)[0] ?? "";
   const m = /^\s*물을\s*까닭\s*[:：]\s*(.*)$/.exec(first);
-  return m ? m[1].trim() : undefined;
+  return m ? (m[1] ?? "").trim() : undefined;
 }
 
 /**

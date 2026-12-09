@@ -14,7 +14,9 @@ import {
   useRef,
   useState,
 } from "react";
-import { useBridgeStatus, useCrewDesk } from "@/data/hooks";
+import { useAct, useBridgeStatus, useCrewDesk } from "@/data/hooks";
+import { useSent } from "@/data/sent";
+import type { Desk } from "@/protocol/desk";
 import type { Context, Crew, Task } from "@/protocol/v1";
 import { AnswerList } from "@/ui/desk/Answers";
 import { FilePaneProvider } from "@/ui/files/paneTarget";
@@ -41,6 +43,11 @@ import {
   STALE_MS,
 } from "./inboxGroups";
 import { type InboxRow, nestedCrewIds, teamsByForeman } from "./inboxTeams";
+import {
+  type RecommendedPlan,
+  recommendedPlan,
+  splitInbox,
+} from "./inboxTriage";
 import { CrewLamp, MapBadge, sortCrew } from "./Panel";
 import { ContextTag, KEY_SMALL } from "./parts";
 
@@ -622,15 +629,7 @@ function InboxSheetView({
                   <SheetAnswers crewId={group.crew.id} now={now} />
                 </li>
               )}
-              {group.tasks.map((t) => (
-                <Paper
-                  key={t.id}
-                  task={t}
-                  now={now}
-                  showFrom={t.from !== groupName(group)}
-                  showContext={!group.crew}
-                />
-              ))}
+              <SheetPapers group={group} now={now} />
               {reply && <ReplyNote key={reply.id} task={reply} now={now} />}
             </ul>
             <p
@@ -764,6 +763,217 @@ function SheetHeader({
         {about}
       </p>
     </header>
+  );
+}
+
+/**
+ * 묶음의 서류들. 승무원 묶음은 꼭 볼 것만 펼치고 나머지는 접는다(inboxTriage.ts, 2026-12-09).
+ * 승무원 없이 온 일과 리뷰 칸에서 연 한 장은 거르지 않는다(책상 기다림이 아니거나 이미 골라 연 것).
+ */
+function SheetPapers({ group, now }: { group: InboxGroup; now: number }) {
+  const paper = (t: Task) => (
+    <Paper
+      key={t.id}
+      task={t}
+      now={now}
+      showFrom={t.from !== groupName(group)}
+      showContext={!group.crew}
+    />
+  );
+  if (!group.crew || group.key.startsWith(REVIEW_PREFIX))
+    return <>{group.tasks.map(paper)}</>;
+  return (
+    <TriagedPapers crewId={group.crew.id} tasks={group.tasks} paper={paper} />
+  );
+}
+
+type BulkState =
+  | { phase: "idle" }
+  | { phase: "confirm"; plan: RecommendedPlan }
+  | { phase: "sending"; total: number; done: number }
+  | { phase: "done"; sent: number; failed: number; skipped: number };
+
+function TriagedPapers({
+  crewId,
+  tasks,
+  paper,
+}: {
+  crewId: string;
+  tasks: Task[];
+  paper: (t: Task) => ReactNode;
+}) {
+  // undefined면 아직 못 읽은 것이라 모두 펼친다(splitInbox)
+  const desk = useCrewDesk(crewId).data?.desk;
+  const { shown, folded } = useMemo(
+    () => splitInbox(tasks, crewId, desk),
+    [tasks, crewId, desk],
+  );
+  const [open, setOpen] = useState(false);
+  const [bulk, setBulk] = useState<BulkState>({ phase: "idle" });
+  return (
+    <>
+      {shown.map(paper)}
+      {(folded.length > 0 || bulk.phase !== "idle") && (
+        <FoldBar
+          crewId={crewId}
+          desk={desk}
+          folded={folded}
+          noneShown={shown.length === 0}
+          open={open}
+          onToggle={() => setOpen((v) => !v)}
+          bulk={bulk}
+          setBulk={setBulk}
+        />
+      )}
+      {open && folded.map(paper)}
+    </>
+  );
+}
+
+/** 접힌 묶음 머리: 펼치기 단추와 "모두 추천대로"(화면 안에서 한 번 더 확인하고 보낸다) */
+function FoldBar({
+  crewId,
+  desk,
+  folded,
+  noneShown,
+  open,
+  onToggle,
+  bulk,
+  setBulk,
+}: {
+  crewId: string;
+  desk: Desk | null | undefined;
+  folded: Task[];
+  noneShown: boolean;
+  open: boolean;
+  onToggle: () => void;
+  bulk: BulkState;
+  setBulk: (s: BulkState) => void;
+}) {
+  const act = useAct();
+  const mark = useSent((s) => s.mark);
+  const plan = useMemo(
+    () => recommendedPlan(folded, crewId, desk),
+    [folded, crewId, desk],
+  );
+  // 선실 카드에서 안을 고를 때와 같은 길: 할 일마다 answer를 보내고, 받으면 보낸 답을 남긴다(DeskPanel WaitCard)
+  const send = async (p: RecommendedPlan) => {
+    let sent = 0;
+    let failed = 0;
+    setBulk({ phase: "sending", total: p.sends.length, done: 0 });
+    for (const s of p.sends) {
+      const result = await act.task(s.task, "answer", s.answer);
+      if (result.ok) {
+        mark(s.task.id, s.answer);
+        sent++;
+      } else failed++;
+      setBulk({ phase: "sending", total: p.sends.length, done: sent + failed });
+    }
+    setBulk({ phase: "done", sent, failed, skipped: p.skipped.length });
+  };
+  return (
+    <li data-inbox-fold className="list-none">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border border-white/[0.07] bg-white/[0.02] px-2 py-1.5 text-[12px]">
+        {folded.length > 0 && (
+          <button
+            type="button"
+            data-fold-toggle
+            aria-expanded={open}
+            onClick={onToggle}
+            className="flex items-center gap-1 rounded px-1 text-white/65 hover:bg-white/[0.06] hover:text-white"
+          >
+            <span aria-hidden>{open ? "▾" : "▸"}</span>
+            {noneShown ? "꼭 볼 것은 없어요 · " : ""}나머지 {folded.length}건
+          </button>
+        )}
+        {folded.length > 0 && !open && (
+          <span
+            className="text-[11px] text-white/35"
+            title="세션을 멈추게 한 것, 바깥으로 나가는 일의 승인, 내가 알아야 답할 수 있는 질문만 펼쳐 둬요"
+          >
+            급하지 않아 접어 뒀어요
+          </span>
+        )}
+        {bulk.phase === "idle" && plan.sends.length > 0 && (
+          <button
+            type="button"
+            data-bulk-recommended={plan.sends.length}
+            onClick={() => setBulk({ phase: "confirm", plan })}
+            className={`${KEY_SMALL} ml-auto`}
+          >
+            모두 추천대로 {plan.sends.length}건
+          </button>
+        )}
+        {bulk.phase === "done" && (
+          <span
+            data-bulk-result
+            className="ml-auto text-[11.5px] text-white/60"
+          >
+            추천대로 {bulk.sent}건 보냈어요
+            {bulk.skipped > 0 && ` · 추천이 없어 건너뜀 ${bulk.skipped}건`}
+            {bulk.failed > 0 && (
+              <span className="text-[#ff8a7a]"> · 못 보냄 {bulk.failed}건</span>
+            )}
+            <button
+              type="button"
+              onClick={() => setBulk({ phase: "idle" })}
+              className="ml-2 text-white/40 hover:text-white/75"
+            >
+              닫기
+            </button>
+          </span>
+        )}
+        {bulk.phase === "sending" && (
+          <span className="ml-auto text-[11.5px] text-white/60">
+            보내는 중 {bulk.done}/{bulk.total}
+          </span>
+        )}
+      </div>
+      {bulk.phase === "confirm" && (
+        <div
+          data-bulk-confirm
+          className="mt-1.5 rounded-md border border-[#ffd84a]/30 bg-[#ffd84a]/[0.05] px-3 py-2 text-[12px] text-white/75"
+        >
+          <p className="font-semibold text-white">
+            이 {bulk.plan.sends.length}건에 추천한 안으로 답을 보낼까요?
+          </p>
+          <ul className="mt-1 max-h-[140px] space-y-0.5 overflow-y-auto text-[11.5px] [scrollbar-width:thin]">
+            {bulk.plan.sends.map((s) => (
+              <li key={s.task.id} className="flex min-w-0 gap-1.5">
+                <span className="min-w-0 flex-1 truncate text-white/55">
+                  {s.task.title}
+                </span>
+                <span className="max-w-[45%] shrink-0 truncate text-white/85">
+                  → {s.answer}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {bulk.plan.skipped.length > 0 && (
+            <p className="mt-1 text-[11px] text-white/45">
+              추천이 없는 {bulk.plan.skipped.length}건은 건너뛰어요.
+            </p>
+          )}
+          <div className="mt-1.5 flex gap-1.5">
+            <button
+              type="button"
+              data-bulk-send
+              onClick={() => void send(bulk.plan)}
+              className={`${KEY_SMALL} ${styles.keyPrimary}`}
+            >
+              보내기
+            </button>
+            <button
+              type="button"
+              onClick={() => setBulk({ phase: "idle" })}
+              className={KEY_SMALL}
+            >
+              그만두기
+            </button>
+          </div>
+        </div>
+      )}
+    </li>
   );
 }
 

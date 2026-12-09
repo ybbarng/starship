@@ -38,7 +38,7 @@ export function buildDemoDesks(now = Date.now()): Record<string, Desk> {
           type: "decide",
           title: "쿠폰 입력 방식 두 가지 중 고르기",
           detail:
-            "결제 화면에서 쿠폰을 넣는 자리. 둘 다 데모로 띄워 뒀어요. 고르면 나머지는 지워요.",
+            "물을 까닭: 양쪽이 비슷함\n결제 화면에서 쿠폰을 넣는 자리. 둘 다 데모로 띄워 뒀어요. 고르면 나머지는 지워요.",
           since: iso(now, 42),
           blocks: true,
           options: [
@@ -219,7 +219,9 @@ export function buildDemoDesks(now = Date.now()): Record<string, Desk> {
           id: "stack-order",
           type: "decide",
           title: "쿠폰 두 장을 어떤 순서로 깎을지 고르기",
-          detail: "정률을 먼저 깎으면 손님이 조금 더 아껴요.",
+          // 까닭이 "양쪽이 비슷함"이라 결재함에서 접히고, 추천이 있어 "모두 추천대로"로 답할 수 있다
+          detail:
+            "물을 까닭: 양쪽이 비슷함\n정률을 먼저 깎으면 손님이 조금 더 아껴요.",
           since: iso(now, 18),
           options: [
             {
