@@ -171,11 +171,11 @@ export function BigRequest({
       }`}
     >
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="text-[10px] font-semibold tracking-[0.25em] text-white/40">
+        <span className="text-[10px] font-semibold tracking-[0.25em] text-white/50">
           가장 최근 신청서
         </span>
         <Remaining expiresAt={r.expiresAt} now={now} />
-        <span className="ml-auto text-[11.5px] text-white/40">
+        <span className="ml-auto text-[11.5px] text-white/50">
           {clock(r.at, now)}에 씀
         </span>
       </header>
@@ -187,7 +187,7 @@ export function BigRequest({
       </p>
       {r.plan.length > 0 && (
         <section>
-          <h4 className="mb-1 text-[11px] font-semibold text-white/45">
+          <h4 className="mb-1 text-[11px] font-semibold text-white/50">
             할 일
           </h4>
           <ol className="flex list-decimal flex-col gap-0.5 pl-5 text-[14px] text-white/85">
@@ -199,7 +199,7 @@ export function BigRequest({
         </section>
       )}
       <section>
-        <h4 className="mb-1 text-[11px] font-semibold text-white/45">
+        <h4 className="mb-1 text-[11px] font-semibold text-white/50">
           꺼낼 것
         </h4>
         <Items items={r.items} />
@@ -230,13 +230,13 @@ export function SmallRequest({
       <header className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="font-semibold">{r.session.name ?? r.session.key}</span>
         <Remaining expiresAt={r.expiresAt} now={now} />
-        <span className="ml-auto text-[11.5px] text-white/40">
+        <span className="ml-auto text-[11.5px] text-white/50">
           {clock(r.at, now)}
         </span>
       </header>
       <p className="text-[13.5px] [overflow-wrap:anywhere]">{r.purpose}</p>
       <Items items={r.items} />
-      <footer className="flex flex-wrap gap-x-3 text-[11.5px] text-white/45">
+      <footer className="flex flex-wrap gap-x-3 text-[11.5px] text-white/50">
         {r.card && <span>카드 {r.card}</span>}
         <span>호출 {calls}건</span>
       </footer>
@@ -260,13 +260,13 @@ export function RequestLine({
       className="flex flex-col gap-1.5 border-b border-white/[0.06] px-3 py-2.5"
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px]">
-        <span className="font-mono text-white/45">{clock(r.at, now)}</span>
+        <span className="font-mono text-white/50">{clock(r.at, now)}</span>
         <span className="font-semibold" style={{ color: AI_COLOR }}>
           {r.session.name ?? r.session.key}
         </span>
         <Remaining expiresAt={r.expiresAt} now={now} />
-        {r.card && <span className="text-white/45">카드 {r.card}</span>}
-        <span className="ml-auto text-white/40">호출 {calls}건</span>
+        {r.card && <span className="text-white/50">카드 {r.card}</span>}
+        <span className="ml-auto text-white/50">호출 {calls}건</span>
       </div>
       <p className="text-[13.5px] [overflow-wrap:anywhere]">{r.purpose}</p>
       <Items items={r.items} />
@@ -355,7 +355,7 @@ export function CallLine({
       }`}
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px]">
-        <span className="font-mono text-white/45">{clock(row.at, now)}</span>
+        <span className="font-mono text-white/50">{clock(row.at, now)}</span>
         {row.actor === "human" ? (
           <span
             className="rounded px-1.5 py-0.5 font-semibold"
@@ -368,19 +368,19 @@ export function CallLine({
             AI · {row.session?.name ?? row.session?.key ?? "세션 모름"}
           </span>
         )}
-        <span className="text-white/35">{row.vias.join("+")}</span>
+        <span className="text-white/50">{row.vias.join("+")}</span>
         {row.decision === "denied" && (
           <span className="font-semibold" style={{ color: RED }}>
             막힘
           </span>
         )}
         {row.exit !== undefined && (
-          <span className={row.exit === 0 ? "text-white/40" : "text-[#ffcf5c]"}>
+          <span className={row.exit === 0 ? "text-white/50" : "text-[#ffcf5c]"}>
             종료 {row.exit}
           </span>
         )}
         {row.ms !== undefined && (
-          <span className="text-white/35">
+          <span className="text-white/50">
             {row.ms < 1000 ? `${row.ms}ms` : `${(row.ms / 1000).toFixed(1)}초`}
           </span>
         )}

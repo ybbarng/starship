@@ -71,12 +71,12 @@ export function FuelRoom() {
             ENGINE ROOM · FUEL
           </span>
           <span className="text-[15px] font-semibold">연료실</span>
-          <span className="text-[12px] text-white/45">
+          <span className="text-[12px] text-white/50">
             · 오늘의 연료와 추력
           </span>
         </h1>
         {data && (
-          <span className="ml-auto font-mono text-[11px] text-white/35">
+          <span className="ml-auto font-mono text-[11px] text-white/50">
             {data.meta.source === "demo"
               ? "데모 · 지어낸 숫자"
               : `계측 ${new Date(data.meta.scannedAt).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })} · 최근 ${data.burn.windowMin}분 평균`}
@@ -1142,13 +1142,13 @@ function Readout({
         type="button"
         className="flex w-full cursor-default items-center gap-2 rounded-md border border-black/60 bg-[#07090d] px-2.5 py-1.5 text-left shadow-[inset_0_1px_6px_rgba(0,0,0,0.8)] outline-none"
       >
-        <span className="w-[52px] shrink-0 text-[10.5px] text-white/45">
+        <span className="w-[52px] shrink-0 text-[10.5px] text-white/50">
           {label}
         </span>
         <span className="flex-1 text-right font-mono text-[16px] font-semibold tabular-nums text-[#ffc46b] [text-shadow:0_0_8px_rgba(255,180,92,0.55)]">
           {value}
         </span>
-        <span className="w-[44px] shrink-0 text-[10px] text-white/35">
+        <span className="w-[44px] shrink-0 text-[10px] text-white/50">
           {unit}
         </span>
       </button>
@@ -1174,7 +1174,7 @@ function LogBook() {
         {/* 집게 */}
         <span className="absolute top-0 left-1/2 h-[14px] w-[64px] -translate-x-1/2 rounded-b-md bg-gradient-to-b from-[#8a97ad] to-[#3a4558] shadow-[0_2px_4px_rgba(0,0,0,0.6)]" />
         <span className="flex flex-col gap-1.5">
-          <span className="font-mono text-[9.5px] tracking-[0.25em] text-white/35">
+          <span className="font-mono text-[9.5px] tracking-[0.25em] text-white/50">
             FUEL LOG BOOK
           </span>
           <span className="text-[15px] font-semibold text-[#ffd9a8]">
@@ -1249,7 +1249,7 @@ function HourLog({ data }: { data: UsageResponse }) {
             SPEED LOG · 오늘 시간별 속도
           </button>
         </Tip>
-        <span className="ml-auto flex gap-3 text-[10.5px] text-white/45">
+        <span className="ml-auto flex gap-3 text-[10.5px] text-white/50">
           {AREAS.map((a) => (
             <span key={a} className="flex items-center gap-1">
               <span
@@ -1268,7 +1268,7 @@ function HourLog({ data }: { data: UsageResponse }) {
             className="absolute right-0 left-12 border-t border-dashed border-[#7ce0ff]/10"
             style={{ bottom: `${g * 100}%` }}
           >
-            <span className="absolute -top-2 -left-12 w-10 text-right font-mono text-[9px] text-white/30">
+            <span className="absolute -top-2 -left-12 w-10 text-right font-mono text-[9px] text-white/50">
               {tokens(Math.round(max * g))}
             </span>
           </div>
@@ -1311,7 +1311,7 @@ function HourLog({ data }: { data: UsageResponse }) {
           return (
             <div
               key={h.at}
-              className="min-w-0 flex-1 text-center font-mono text-[9px] text-white/30"
+              className="min-w-0 flex-1 text-center font-mono text-[9px] text-white/50"
             >
               {hour % 3 === 0 ? hour : ""}
             </div>
