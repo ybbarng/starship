@@ -12,7 +12,7 @@ import {
 } from "@/relay/fold";
 import { agoLabel } from "@/ui/kit/labels";
 
-const H3 = "mb-2 text-[10.5px] font-semibold tracking-[0.18em] text-white/35";
+const H3 = "mb-2 text-[10.5px] font-semibold tracking-[0.18em] text-white/50";
 
 export function RelayBoard({
   data,
@@ -33,7 +33,7 @@ export function RelayBoard({
   return (
     <div className="flex min-w-0 flex-col gap-5 text-[13px]" data-relay-board>
       {data?.source === "demo" && (
-        <p data-relay-demo className="text-[12px] text-white/45">
+        <p data-relay-demo className="text-[12px] text-white/50">
           데모 · 지어낸 기록이에요
         </p>
       )}
@@ -46,11 +46,11 @@ export function RelayBoard({
         </p>
       )}
       {!data && !error ? (
-        <p className="text-white/45">나르기 기록을 읽는 중…</p>
+        <p className="text-white/50">나르기 기록을 읽는 중…</p>
       ) : data?.status === "none" ? (
         <div data-relay-none>
           <p className="text-white/70">본부에 나르기 기록이 아직 없어요</p>
-          <p className="mt-1 text-[12px] text-white/40">
+          <p className="mt-1 text-[12px] text-white/50">
             비서가 나르기 기록 끝점(/api/relays)을 두면 여기에 보여요.
           </p>
         </div>
@@ -63,7 +63,7 @@ export function RelayBoard({
               className="text-[12px] text-[#ffb0b0]"
             >
               형식이 틀려 뺀 기록 {problems.length} ·{" "}
-              <span className="text-white/45">{problems[0]}</span>
+              <span className="text-white/50">{problems[0]}</span>
             </p>
           )}
           <section>
@@ -75,7 +75,7 @@ export function RelayBoard({
                 ))}
               </ul>
             ) : (
-              <p className="text-white/40">나르는 일이 없어요</p>
+              <p className="text-white/50">나르는 일이 없어요</p>
             )}
           </section>
           {board.done.length > 0 && (
@@ -93,7 +93,7 @@ export function RelayBoard({
               <h3 className={H3}>
                 어느 일인지 모르는 넘김 {board.unlinked.length}
               </h3>
-              <p className="mb-1.5 text-[11.5px] text-white/40">
+              <p className="mb-1.5 text-[11.5px] text-white/50">
                 비서가 메시지 첫 줄에 나르기 표시를 붙이지 않은 넘김이에요.
               </p>
               <ul className="divide-y divide-white/[0.06]">
@@ -153,14 +153,14 @@ function RelayCard({
         <span title="처음 부탁한 세션">{r.from ?? "부탁한 세션 모름"}</span>
         {!r.done && (
           <>
-            <span className="text-white/35">→</span>
+            <span className="text-white/50">→</span>
             <span title="지금 있는 곳" className="font-semibold text-white/85">
               {whereLabel(r.where, hqName)}
             </span>
           </>
         )}
       </div>
-      <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11.5px] text-white/45">
+      <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11.5px] text-white/50">
         <span className={r.stalled ? "font-semibold text-[#ffd84a]" : ""}>
           {r.stalled ? "멈춤 · " : ""}마지막 소식 {agoLabel(r.lastAt, now)}
         </span>
@@ -169,7 +169,7 @@ function RelayCard({
       {r.note && (
         <p className="mt-1 text-[12px] break-words text-white/70">{r.note}</p>
       )}
-      <details className="mt-1 text-[11.5px] text-white/45">
+      <details className="mt-1 text-[11.5px] text-white/50">
         <summary className="cursor-pointer select-none hover:text-white/70">
           지난 줄 {r.lines.length}
         </summary>
@@ -177,7 +177,7 @@ function RelayCard({
           {r.lines.map((l, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: 한 나르기의 줄은 시각순으로 덧붙기만 한다
             <li key={`${l.at}-${i}`} className="flex gap-2">
-              <span className="w-16 shrink-0 tabular-nums text-white/35">
+              <span className="w-16 shrink-0 tabular-nums text-white/50">
                 {agoLabel(l.at, now)}
               </span>
               <span className="min-w-0 break-words text-white/60">
@@ -197,11 +197,11 @@ function RelayCard({
 function Unlinked({ line, now }: { line: RelayLine; now: number }) {
   return (
     <li className="flex items-baseline gap-2 py-1.5 text-[12.5px]">
-      <span className="text-white/40">넘김 →</span>
+      <span className="text-white/50">넘김 →</span>
       <span className="min-w-0 flex-1 truncate text-white/80">
         {line.to ?? "받는 세션 모름"}
       </span>
-      <span className="shrink-0 text-[11.5px] text-white/40">
+      <span className="shrink-0 text-[11.5px] text-white/50">
         {agoLabel(line.at, now)}
       </span>
     </li>

@@ -8,7 +8,7 @@ import { useBridge } from "@/data/hooks";
 export function ProtoBadge({ name, home }: { name?: string; home?: boolean }) {
   const { notice } = useBridge();
   return (
-    <div className="pointer-events-auto fixed top-2 left-3 z-40 flex items-center gap-2 text-[11px] text-white/45">
+    <div className="pointer-events-auto fixed top-2 left-3 z-40 flex items-center gap-2 text-[11px] text-white/50">
       {home ? (
         <>
           <span className="font-semibold tracking-[0.2em] text-white/55">

@@ -61,7 +61,7 @@ export function LinkHud({
       className={`rounded-xl border px-3 pt-2 pb-2 backdrop-blur-sm ${FRAME[link.verdict]} ${fluid ? "w-full" : loud ? "w-[370px]" : "w-[340px]"}`}
     >
       <div className="flex items-center gap-2 text-[11px]">
-        <span className="font-semibold tracking-[0.16em] text-white/45">
+        <span className="font-semibold tracking-[0.16em] text-white/50">
           관제 링크
         </span>
         <Tip text={verdictDetail(link)} align="start">
@@ -78,7 +78,7 @@ export function LinkHud({
             {placeLabel(link.place)}
           </span>
         )}
-        <span className="ml-auto text-[10px] text-white/35 tabular-nums">
+        <span className="ml-auto text-[10px] text-white/50 tabular-nums">
           {link.verdict === "off"
             ? `마지막 측정 ${ageLabel(ageSecs)} 전`
             : ageSecs > 40
@@ -166,7 +166,7 @@ function VpnRow({ link, vpn }: { link: Link; vpn: NonNullable<Link["vpn"]> }) {
           <span className="text-white/50">· 인터넷은 정상</span>
         )}
         {detail && (
-          <span className="ml-auto font-mono text-[9.5px] text-white/40 tabular-nums">
+          <span className="ml-auto font-mono text-[9.5px] text-white/50 tabular-nums">
             {detail}
           </span>
         )}
@@ -255,7 +255,7 @@ function Node({ node, first }: { node: ChainNode; first?: boolean }) {
           {node.label}
         </span>
         {node.value && (
-          <span className="max-w-full truncate font-mono text-[9.5px] leading-tight text-white/45">
+          <span className="max-w-full truncate font-mono text-[9.5px] leading-tight text-white/50">
             {node.value}
           </span>
         )}

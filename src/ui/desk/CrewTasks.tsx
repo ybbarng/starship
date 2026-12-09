@@ -70,13 +70,13 @@ export function CrewTasks({
       {desk ? (
         <DeskPanel crewId={crewId} desk={desk} tasks={tasks} now={now} />
       ) : (
-        <p className="text-[12.5px] text-white/40">
+        <p className="text-[12.5px] text-white/50">
           이 세션은 책상을 쓰지 않아요.
         </p>
       )}
       {others.length > 0 && (
         <section data-crew-other-tasks>
-          <h3 className="mb-2 text-[10.5px] font-semibold tracking-[0.18em] text-white/35">
+          <h3 className="mb-2 text-[10.5px] font-semibold tracking-[0.18em] text-white/50">
             책상 밖에서 온 일 {others.length}
           </h3>
           <ul className="space-y-2">

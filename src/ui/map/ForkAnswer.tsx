@@ -100,7 +100,7 @@ export function ForkAnswer({
           placeholder={
             options.length ? "다르게 정하기(글로)" : "어떻게 할지 적기"
           }
-          className="min-w-0 flex-1 rounded border border-white/10 bg-black/30 px-2 py-1 text-[12px] text-white placeholder:text-white/30"
+          className="min-w-0 flex-1 rounded border border-white/10 bg-black/30 px-2 py-1 text-[12px] text-white placeholder:text-white/50"
         />
         <button
           type="submit"

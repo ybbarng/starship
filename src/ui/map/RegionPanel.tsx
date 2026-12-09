@@ -48,7 +48,7 @@ export function RegionPanel({
     <div data-region-panel className="flex flex-col gap-4 text-[13px]">
       <div>
         {path.length > 0 && (
-          <div className="truncate text-[11px] text-white/40">
+          <div className="truncate text-[11px] text-white/50">
             {path.join(" › ")}
           </div>
         )}
@@ -138,7 +138,7 @@ export function RegionPanel({
                   <span className="text-white/80">{l.label}</span>
                 )}
                 {l.path && (
-                  <code className="ml-2 font-mono text-[11px] break-all text-white/45">
+                  <code className="ml-2 font-mono text-[11px] break-all text-white/50">
                     {l.path}
                   </code>
                 )}
@@ -160,7 +160,7 @@ function Field({
 }) {
   return (
     <section>
-      <h3 className="mb-1 text-[10.5px] font-semibold tracking-[0.18em] text-white/35">
+      <h3 className="mb-1 text-[10.5px] font-semibold tracking-[0.18em] text-white/50">
         {label}
       </h3>
       {children}
@@ -225,7 +225,7 @@ function SignItem({
               </ul>
             )}
           {sign.type === "talk" && sign.path && (
-            <code className="mt-1 block font-mono text-[11px] break-all text-white/40">
+            <code className="mt-1 block font-mono text-[11px] break-all text-white/50">
               {sign.path}
             </code>
           )}

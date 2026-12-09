@@ -674,7 +674,7 @@ function SidePanel({
         onClick={() => set(true)}
         title="현황판 접기: 지도를 넓게"
         aria-label="현황판 접기"
-        className="absolute top-1 left-0.5 z-10 rounded px-1 text-[12px] leading-tight text-white/30 hover:bg-white/[0.06] hover:text-white"
+        className="absolute top-1 left-0.5 z-10 rounded px-1 text-[12px] leading-tight text-white/50 hover:bg-white/[0.06] hover:text-white"
       >
         »
       </button>
@@ -706,7 +706,7 @@ function Overview({
         className="w-full rounded px-2 py-1.5 text-left hover:bg-white/[0.06]"
       >
         <div className="text-white/85">{s.title}</div>
-        <div className="text-[11.5px] text-white/45">{r.title}</div>
+        <div className="text-[11.5px] text-white/50">{r.title}</div>
       </button>
     </li>
   );
@@ -737,26 +737,26 @@ function Overview({
         </button>
       )}
       <section>
-        <h3 className="mb-1 text-[10.5px] font-semibold tracking-[0.18em] text-white/35">
+        <h3 className="mb-1 text-[10.5px] font-semibold tracking-[0.18em] text-white/50">
           내가 정할 갈림길 {forks.length}
         </h3>
         {forks.length ? (
           <ul>{forks.map(row)}</ul>
         ) : (
-          <p className="text-white/40">없어요</p>
+          <p className="text-white/50">없어요</p>
         )}
       </section>
       <section>
-        <h3 className="mb-1 text-[10.5px] font-semibold tracking-[0.18em] text-white/35">
+        <h3 className="mb-1 text-[10.5px] font-semibold tracking-[0.18em] text-white/50">
           진행 중인 교신 {talks.length}
         </h3>
         {talks.length ? (
           <ul>{talks.map(row)}</ul>
         ) : (
-          <p className="text-white/40">없어요</p>
+          <p className="text-white/50">없어요</p>
         )}
       </section>
-      <p className="text-[12px] text-white/35">구역을 누르면 자세히 보여요.</p>
+      <p className="text-[12px] text-white/50">구역을 누르면 자세히 보여요.</p>
     </div>
   );
 }
@@ -769,7 +769,7 @@ function Legend() {
     </span>
   );
   return (
-    <span className="flex items-center gap-2.5 text-[11px] text-white/45">
+    <span className="flex items-center gap-2.5 text-[11px] text-white/50">
       {item("border border-dashed border-white/30 bg-[#1a2132]", "안개")}
       {item(
         "bg-[repeating-linear-gradient(135deg,#ffcf5c88_0_3px,#ffcf5c22_3px_6px)]",

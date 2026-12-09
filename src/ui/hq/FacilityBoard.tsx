@@ -7,7 +7,7 @@ import { GaugeList } from "@/protos/cockpit/Lists";
 import { agoLabel } from "@/ui/kit/labels";
 import { LinkHud } from "@/ui/link/LinkHud";
 
-const H3 = "mb-2 text-[10.5px] font-semibold tracking-[0.18em] text-white/35";
+const H3 = "mb-2 text-[10.5px] font-semibold tracking-[0.18em] text-white/50";
 
 export function FacilityBoard({
   gauges,
@@ -49,7 +49,7 @@ export function FacilityBoard({
             {connected ? "답하고 있어요" : "답이 없어요"}
           </span>
           {lastAt > 0 && (
-            <span className="ml-auto text-[11px] text-white/35">
+            <span className="ml-auto text-[11px] text-white/50">
               {agoLabel(lastAt, now, { seconds: true })} 받음
             </span>
           )}
@@ -64,7 +64,7 @@ export function FacilityBoard({
         {link ? (
           <LinkHud link={link} now={now} fluid />
         ) : (
-          <p className="text-white/40">연결 측정 기록이 없어요</p>
+          <p className="text-white/50">연결 측정 기록이 없어요</p>
         )}
       </section>
     </div>

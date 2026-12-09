@@ -109,7 +109,7 @@ function Row({
 
 function H({ children }: { children: React.ReactNode }) {
   return (
-    <h4 className="mt-3 mb-1.5 text-[10px] font-semibold tracking-[0.2em] text-white/35 first:mt-0">
+    <h4 className="mt-3 mb-1.5 text-[10px] font-semibold tracking-[0.2em] text-white/50 first:mt-0">
       {children}
     </h4>
   );
