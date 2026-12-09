@@ -62,7 +62,7 @@ export function PlanetBar() {
     }`;
   return (
     <div className="pointer-events-auto flex flex-col items-center gap-1.5">
-      <p className="flex items-center gap-2 text-[10.5px] text-white/35">
+      <p className="flex items-center gap-2 text-[10.5px] text-white/50">
         끌어서 둘러보고, 천체나 이름을 눌러도 날아갑니다
         <span className="text-white/20">·</span>
         <ScaleNote />

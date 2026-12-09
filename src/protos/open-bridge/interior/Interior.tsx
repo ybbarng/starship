@@ -242,7 +242,7 @@ export function Interior({
         />
         {bridge.crew.length === 0 && !bridge.isLoading && (
           <div
-            className="pointer-events-none absolute text-center text-[11px] text-white/45"
+            className="pointer-events-none absolute text-center text-[11px] text-white/50"
             style={{
               left: DECKS.work.x0,
               width: DECKS.work.x1 - DECKS.work.x0,

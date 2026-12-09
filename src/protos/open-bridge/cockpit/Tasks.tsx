@@ -79,7 +79,7 @@ export function WorkStrip({
         <>
           <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-signal-ok/70" />
           <span className="text-white/60">조용함</span>
-          <span className="text-white/30">· 기다리는 일이 없어요</span>
+          <span className="text-white/50">· 기다리는 일이 없어요</span>
         </>
       ) : (
         <>
@@ -104,14 +104,14 @@ export function WorkStrip({
               <span className="min-w-0 truncate text-white/85">
                 {top.title}
               </span>
-              <span className="shrink-0 font-mono text-[11px] tabular-nums text-white/40">
+              <span className="shrink-0 font-mono text-[11px] tabular-nums text-white/50">
                 {ago(top.since, now)}
               </span>
             </>
           )}
         </>
       )}
-      <span className="ml-0.5 shrink-0 text-[10px] text-white/35">
+      <span className="ml-0.5 shrink-0 text-[10px] text-white/50">
         {open ? "▾" : "▴"}
       </span>
     </div>
@@ -172,10 +172,10 @@ export function TaskPanel({
 
       <header className="flex items-center gap-2 border-b border-white/[0.07] px-4 pt-3 pb-2">
         <h2 className="text-[13px] font-semibold text-white">할 일</h2>
-        <span className="font-mono text-[12px] tabular-nums text-white/45">
+        <span className="font-mono text-[12px] tabular-nums text-white/50">
           {tasks.length}
         </span>
-        <span className="ml-auto text-[10.5px] text-white/30">
+        <span className="ml-auto text-[10.5px] text-white/50">
           <kbd className="rounded border border-white/15 px-1 font-mono">T</kbd>{" "}
           여닫기
         </span>
@@ -331,16 +331,16 @@ function List({
                 >
                   {t.title}
                 </span>
-                <span className="shrink-0 text-[11px] text-white/40">
+                <span className="shrink-0 text-[11px] text-white/50">
                   {crewOf(t, crewById)}
                 </span>
-                <span className="w-9 shrink-0 text-right font-mono text-[11px] tabular-nums text-white/35">
+                <span className="w-9 shrink-0 text-right font-mono text-[11px] tabular-nums text-white/50">
                   {ago(t.since, now)}
                 </span>
               </div>
               {isOpen && (
                 <div className="pl-3.5">
-                  <div className="text-[11px] text-white/45">
+                  <div className="text-[11px] text-white/50">
                     {t.from} · {KIND_LABEL[t.kind]} · {sourceLabel(t.source)}
                   </div>
                   {t.detail && (

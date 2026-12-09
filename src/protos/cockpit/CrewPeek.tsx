@@ -40,7 +40,7 @@ export function CrewPeek({
               <dt className="w-14 shrink-0 text-white/40">브리핑</dt>
               <dd className="min-w-0 text-white/85">
                 <span className="line-clamp-2">{brief.summary}</span>
-                <span className="text-[11px] text-white/35">
+                <span className="text-[11px] text-white/50">
                   {ago(brief.at, now)} 전 · 전체는 선실에서
                 </span>
               </dd>

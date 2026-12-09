@@ -73,7 +73,7 @@ export function CrewDetail({
   return (
     <div className="space-y-4 text-sm">
       <section>
-        <h3 className="mb-1.5 text-xs font-semibold tracking-widest text-white/45">
+        <h3 className="mb-1.5 text-xs font-semibold tracking-widest text-white/50">
           할 일 체크 · 체크하면 치운다
         </h3>
         {tasks.length === 0 ? (
@@ -131,10 +131,10 @@ export function CrewBrief({
       className="space-y-2.5 rounded-lg border border-white/10 bg-white/[0.03] p-3 text-sm"
     >
       <div className="flex items-baseline justify-between">
-        <h3 className="text-xs font-semibold tracking-widest text-white/45">
+        <h3 className="text-xs font-semibold tracking-widest text-white/50">
           브리핑
         </h3>
-        <span className="text-[11px] text-white/40">
+        <span className="text-[11px] text-white/50">
           {ago(brief.at, now)} 전에 만듦
         </span>
       </div>
@@ -159,7 +159,7 @@ function BriefList({
   return (
     <div className="flex gap-2">
       <span
-        className={`w-8 shrink-0 text-xs font-semibold ${tone ? "text-[#ff8f8f]" : "text-white/45"}`}
+        className={`w-8 shrink-0 text-xs font-semibold ${tone ? "text-[#ff8f8f]" : "text-white/50"}`}
       >
         {title}
       </span>

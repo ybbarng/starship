@@ -8,7 +8,7 @@ export const GLASS =
   "pointer-events-auto rounded-xl border border-white/[0.09] bg-[#060a14]/60 shadow-[0_8px_32px_rgba(0,0,0,0.35)] backdrop-blur-md";
 
 /** 계기 글: 작은 이름표 */
-export const LABEL = "text-[10px] tracking-[0.08em] text-white/40";
+export const LABEL = "text-[10px] tracking-[0.08em] text-white/50";
 
 /** 계기 글: 고정폭 숫자 */
 export const VALUE = "font-mono text-[11.5px] tabular-nums text-white/85";

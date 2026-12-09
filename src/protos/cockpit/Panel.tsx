@@ -137,7 +137,7 @@ export function Annunciators({
       : "정기 작업 정상";
   return (
     <div className="flex items-center gap-1.5" data-annunciators>
-      <span className="mr-1 shrink-0 text-[9.5px] font-semibold tracking-[0.22em] text-white/30">
+      <span className="mr-1 shrink-0 text-[9.5px] font-semibold tracking-[0.22em] text-white/50">
         경고등
       </span>
       <Tile
@@ -280,7 +280,7 @@ export function MapBadge({
           />
         </span>
       ) : (
-        <span className={m.stale ? "text-[#ffd84a]/70" : "text-white/45"}>
+        <span className={m.stale ? "text-[#ffd84a]/70" : "text-white/50"}>
           {pct}%
         </span>
       )}
@@ -293,7 +293,7 @@ export function MapBadge({
 
 function Heading({ title, right }: { title: string; right?: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-2 text-[9.5px] font-semibold tracking-[0.22em] text-white/35">
+    <div className="flex items-center gap-2 text-[9.5px] font-semibold tracking-[0.22em] text-white/50">
       <span>{title}</span>
       <span className="h-px flex-1 bg-white/[0.07]" />
       {right}
@@ -339,7 +339,7 @@ export function HailReceiver({
         </button>
         <div className="min-w-0 flex-1">
           {hails.length === 0 ? (
-            <p className="pt-2.5 text-[11.5px] text-white/35">
+            <p className="pt-2.5 text-[11.5px] text-white/50">
               조용함 · 부르는 사람이 없어요
             </p>
           ) : (
@@ -362,10 +362,10 @@ export function HailReceiver({
                       <span className="font-semibold text-white/85">
                         {h.from.name}
                       </span>
-                      <span className="truncate text-white/35">
+                      <span className="truncate text-white/50">
                         · {sourceLabel(h.source)}
                       </span>
-                      <span className="ml-auto shrink-0 font-mono text-white/35 tabular-nums">
+                      <span className="ml-auto shrink-0 font-mono text-white/50 tabular-nums">
                         {ago(h.since, now)}
                       </span>
                     </div>
@@ -376,7 +376,7 @@ export function HailReceiver({
                 </li>
               ))}
               {hails.length > 2 && (
-                <li className="text-[10.5px] text-white/40">
+                <li className="text-[10.5px] text-white/50">
                   <button
                     type="button"
                     onClick={() => onOpen(hails[2]?.id ?? "")}
@@ -440,7 +440,7 @@ export function NavMini({ onPicker }: { onPicker: () => void }) {
         }
       />
       <div className="flex items-baseline gap-2 text-[12px]">
-        <span className="shrink-0 whitespace-nowrap text-white/40">
+        <span className="shrink-0 whitespace-nowrap text-white/50">
           {t.traveling ? "이동 중 →" : "머무는 곳"}
         </span>
         <b className="shrink-0 font-semibold whitespace-nowrap text-white">
@@ -451,7 +451,7 @@ export function NavMini({ onPicker }: { onPicker: () => void }) {
             {t.speed}
           </span>
         ) : (
-          <span className="ml-auto truncate text-[11px] text-white/35">
+          <span className="ml-auto truncate text-[11px] text-white/50">
             {dest.fact}
           </span>
         )}
@@ -522,7 +522,7 @@ function PlanetKey({
       className={`flex w-[30px] flex-col items-center gap-0.5 rounded py-0.5 text-[9.5px] transition ${
         on
           ? "bg-white/[0.12] text-white"
-          : "text-white/45 hover:bg-white/[0.06] hover:text-white"
+          : "text-white/50 hover:bg-white/[0.06] hover:text-white"
       }`}
     >
       <span className="flex h-3 items-center">{children}</span>
@@ -649,7 +649,7 @@ export const Dashboard = memo(function Dashboard({
               className={`flex items-baseline justify-between rounded-lg px-3 py-1.5 text-[11px] text-white/55 hover:text-white ${styles.bay}`}
             >
               보안 구역
-              <span className="text-white/35">1Password 기록 →</span>
+              <span className="text-white/50">1Password 기록 →</span>
             </NextLink>
             <NavMini onPicker={onPicker} />
           </div>

@@ -64,7 +64,7 @@ function ageTone(since: number, now: number): string {
     ? "text-[#ff8a7a]"
     : d > LATE_MS
       ? "text-[#ffd84a]"
-      : "text-white/45";
+      : "text-white/50";
 }
 
 /* ───────────── 왼쪽: 승무원 목차 ───────────── */
@@ -222,7 +222,7 @@ function GroupItem({
         )}
       </NameFirst>
       <span className="mt-0.5 flex min-w-0 items-center gap-1.5 pl-[19px] text-[10.5px]">
-        <span className="min-w-0 flex-1 truncate text-white/40">
+        <span className="min-w-0 flex-1 truncate text-white/50">
           {g.key === LOOSE_KEY
             ? "감시·알림·리뷰 등 승무원 없이 온 일"
             : (g.crew?.activity ?? "")}
@@ -350,7 +350,7 @@ function ForemanRow({
               </>
             }
           >
-            <span className="text-[10.5px] text-white/35">결재 없음</span>
+            <span className="text-[10.5px] text-white/50">결재 없음</span>
           </NameFirst>
         </button>
       )}
@@ -360,7 +360,7 @@ function ForemanRow({
         aria-expanded={open}
         disabled={holdsSelected}
         onClick={() => setOpen(!open)}
-        className="ml-[22px] flex items-center gap-1 rounded px-1.5 py-px text-[10.5px] text-white/45 hover:bg-white/[0.06] hover:text-white/75 disabled:hover:bg-transparent"
+        className="ml-[22px] flex items-center gap-1 rounded px-1.5 py-px text-[10.5px] text-white/50 hover:bg-white/[0.06] hover:text-white/75 disabled:hover:bg-transparent"
       >
         <span aria-hidden>{open ? "▾" : "▸"}</span>
         작업팀 {count}
@@ -397,7 +397,7 @@ function ForemanRow({
                 <CrewLamp status={c.status} />
                 <RoleTag tag="작업팀" />
                 <span className="shrink-0 truncate">{c.name}</span>
-                <span className="min-w-0 flex-1 truncate text-white/35">
+                <span className="min-w-0 flex-1 truncate text-white/50">
                   {c.activity ?? ""}
                 </span>
               </button>
@@ -455,10 +455,10 @@ function InboxIndexView({
         now={now}
         onSelect={onSelect}
       />
-      <div className="flex items-center gap-2 px-0.5 text-[9.5px] font-semibold tracking-[0.22em] text-white/35">
+      <div className="flex items-center gap-2 px-0.5 text-[9.5px] font-semibold tracking-[0.22em] text-white/50">
         <span>승무원</span>
         <span className="h-px flex-1 bg-white/[0.07]" />
-        <span className="tracking-normal text-white/45">
+        <span className="tracking-normal text-white/50">
           결재 {total} · {places}곳{answerTotal > 0 && ` · 답 ${answerTotal}`}
         </span>
       </div>
@@ -490,14 +490,14 @@ function InboxIndexView({
             </li>
           ))}
           {groups.length === 0 && (
-            <li className="px-2 py-3 text-[12px] text-white/40">
+            <li className="px-2 py-3 text-[12px] text-white/50">
               <EmptyLine />
             </li>
           )}
         </ul>
         {others.length > 0 && (
           <>
-            <div className="mt-2 mb-1 px-1 text-[10px] text-white/30">
+            <div className="mt-2 mb-1 px-1 text-[10px] text-white/50">
               나머지 승무원 {others.length}
             </div>
             <div className="grid grid-cols-2 gap-x-1 gap-y-[2px]">
@@ -527,7 +527,7 @@ function InboxIndexView({
                       }
                     >
                       {teams > 0 && (
-                        <span className="text-[10px] text-white/40">
+                        <span className="text-[10px] text-white/50">
                           팀 {teams}
                         </span>
                       )}
@@ -635,7 +635,7 @@ function InboxSheetView({
             </ul>
             <p
               data-inbox-keys
-              className="shrink-0 border-t border-white/[0.05] px-4 py-1 font-mono text-[10px] text-white/30"
+              className="shrink-0 border-t border-white/[0.05] px-4 py-1 font-mono text-[10px] text-white/50"
             >
               J/K 서류 · [ ] 묶음 · 1–9 선택지 · S 1시간 뒤 · O 원래 곳 · G 창밖
               감상
@@ -730,7 +730,7 @@ function SheetHeader({
             : "결재함"}
         </span>
         <span className="h-px flex-1 bg-[#7fb8ff]/15" />
-        <span className="font-mono tracking-normal text-white/45 tabular-nums">
+        <span className="font-mono tracking-normal text-white/50 tabular-nums">
           {group.tasks.length
             ? `${group.tasks.length}건 · 가장 오래 ${elapsed(group.oldest, now)}`
             : `답해 둔 것 ${group.answers}`}
@@ -760,7 +760,7 @@ function SheetHeader({
           </span>
         )}
       </div>
-      <p className="mt-0.5 truncate text-[12px] text-white/45" title={about}>
+      <p className="mt-0.5 truncate text-[12px] text-white/50" title={about}>
         {about}
       </p>
     </header>
@@ -789,7 +789,7 @@ export function ReplyNote({ task, now }: { task: Task; now: number }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-[11.5px] text-white/40 hover:bg-white/[0.05] hover:text-white/65"
+        className="flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-[11.5px] text-white/50 hover:bg-white/[0.05] hover:text-white/65"
       >
         <span className="shrink-0">마지막 답변 · {ago(task.since, now)}</span>
         <span className="min-w-0 flex-1 truncate">{task.title}</span>
@@ -838,7 +838,7 @@ function PaperView({
           {KIND_LABEL[task.kind]}
         </span>
         {showFrom && <span className="truncate">· {task.from}</span>}
-        <span className="truncate text-white/35">
+        <span className="truncate text-white/50">
           · {sourceLabel(task.source)}
         </span>
         {/* 원래 곳으로(코드 리뷰면 PR). 책상 코드 리뷰는 본부가 첫 확인 항목 주소를 url로 준다. O 키로도 연다 */}

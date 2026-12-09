@@ -556,7 +556,7 @@ function GlassReadout({ bottom }: { bottom: number }) {
       style={{ bottom }}
     >
       <span>
-        <span className="font-sans text-white/35">
+        <span className="font-sans text-white/50">
           {t.traveling ? "이동 중 → " : "목적지 "}
         </span>
         <span className="font-sans text-white/85">{dest.ko}</span>
@@ -565,7 +565,7 @@ function GlassReadout({ bottom }: { bottom: number }) {
         <>
           <span className="text-white/20">·</span>
           <span data-target-distance>
-            <span className="font-sans text-white/35">
+            <span className="font-sans text-white/50">
               {t.traveling ? "남은 거리 " : `${dest.ko}까지 `}
             </span>
             <span className="text-white/85">{t.target}</span>
@@ -574,19 +574,19 @@ function GlassReadout({ bottom }: { bottom: number }) {
       )}
       <span className="text-white/20">·</span>
       <span>
-        <span className="font-sans text-white/35">
+        <span className="font-sans text-white/50">
           {atEarth ? "지구 고도 " : "지구까지 "}
         </span>
         {t.km}
       </span>
       <span className="text-white/20">·</span>
       <span>
-        <span className="font-sans text-white/35">교신 지연 </span>
+        <span className="font-sans text-white/50">교신 지연 </span>
         {t.light}
       </span>
       <span className="text-white/20">·</span>
       <span>
-        <span className="font-sans text-white/35">한국 </span>
+        <span className="font-sans text-white/50">한국 </span>
         <KoreaClock />
       </span>
       <span className="text-white/20">·</span>
