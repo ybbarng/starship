@@ -1,12 +1,22 @@
+import type { ChildProcess } from "node:child_process";
+import { EventEmitter, once } from "node:events";
 import { appendFile, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { PassThrough } from "node:stream";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { UsageBucket } from "@/usage/model";
 import {
+  type ChildScan,
+  createServerUsage,
   createUsageState,
   loadCache,
   projectPaths,
+  refreshUsage,
+  saveCache,
+  scanInChild,
   scanLogs,
+  summaryOf,
   type UsageState,
 } from "./usage";
 
@@ -44,8 +54,8 @@ function line(
 
 const userLine = `${JSON.stringify({ type: "user", sessionId: "sess-1", message: { content: "usage 보여줘" } })}\n`;
 
-/** 모든 칸을 더한 값 */
-function sum(s: UsageState) {
+/** 모든 칸을 더한 값(읽기 상태의 Map이든 서버 요약의 배열이든) */
+function sum(s: Pick<UsageState, "buckets"> | { buckets: UsageBucket[] }) {
   let requests = 0;
   let output = 0;
   for (const b of s.buckets.values()) {
@@ -190,7 +200,7 @@ describe("기록 훑기", () => {
     );
     const s = createUsageState();
     await scanLogs(s, projects);
-    expect(projectPaths(s)[PROJECT]).toBe(now);
+    expect(projectPaths(s.cwds)[PROJECT]).toBe(now);
   });
 
   it("본 세션이 작업 트리 안에서 일한 줄은 그 저장소 폴더로 센다", async () => {
@@ -204,7 +214,7 @@ describe("기록 훑기", () => {
     );
     const s = createUsageState();
     await scanLogs(s, projects);
-    expect(projectPaths(s)[PROJECT]).toBe(repo);
+    expect(projectPaths(s.cwds)[PROJECT]).toBe(repo);
   });
 
   it("남긴 상태를 다시 읽으면 처음부터 읽지 않고, 이어서 온 줄도 바꿔 끼운다", async () => {
@@ -226,5 +236,182 @@ describe("기록 훑기", () => {
     await writeFile(log, line("m9", 9));
     await scanLogs(s, projects);
     expect(sum(s)).toEqual({ requests: 3, output: 12 });
+  });
+});
+
+/** 자식 프로세스 흉내: 같은 코드로 읽어 상태 파일을 쓴다(scripts/usage-scan.mjs가 하는 일) */
+const childLikeScript: ChildScan = async (dir, cacheFile) => {
+  const c = createUsageState();
+  await loadCache(c, cacheFile);
+  await scanLogs(c, dir);
+  if (c.readBytes > 0) await saveCache(c, cacheFile);
+  return summaryOf(c);
+};
+
+describe("기록 읽기를 자식 프로세스에 맡기기", () => {
+  let root: string;
+  let projects: string;
+  let log: string;
+  let cache: string;
+
+  beforeEach(async () => {
+    root = await mkdtemp(join(tmpdir(), "starship-usage-child-"));
+    projects = join(root, "projects");
+    await mkdir(join(projects, PROJECT), { recursive: true });
+    log = join(projects, PROJECT, "sess-1.jsonl");
+    cache = join(root, "state", "usage-cache.json");
+  });
+  afterEach(async () => {
+    await rm(root, { recursive: true, force: true });
+  });
+
+  it("서버는 자식이 준 요약만 쥐고 기록을 직접 읽지 않는다", async () => {
+    await writeFile(log, line("m1", 10));
+    const s = createServerUsage();
+    await refreshUsage(s, projects, cache, async (dir, file) => {
+      const got = await childLikeScript(dir, file);
+      // 자식이 끝난 뒤 늘어난 줄은 서버가 읽지 않았다면 합계에 없어야 한다.
+      await appendFile(log, line("m2", 20));
+      return got;
+    });
+    expect(sum(s)).toEqual({ requests: 1, output: 10 });
+    expect(s.files).toBe(1);
+    expect(s.readBytes).toBe(Buffer.byteLength(line("m1", 10)));
+    expect(s.paths[PROJECT]).toBe("/home/me/personal/projects/starship");
+  });
+
+  it("갱신마다 자식이 상태 파일에서 이어 늘어난 부분만 읽는다", async () => {
+    await writeFile(log, line("m1", 10));
+    const runChild = vi.fn(childLikeScript);
+    const s = createServerUsage();
+    await refreshUsage(s, projects, cache, runChild);
+    const more = line("m2", 20);
+    await appendFile(log, more);
+    await refreshUsage(s, projects, cache, runChild);
+    expect(runChild).toHaveBeenCalledTimes(2);
+    expect(sum(s)).toEqual({ requests: 2, output: 30 });
+    expect(s.readBytes).toBe(Buffer.byteLength(more));
+  });
+
+  it("자식이 실패하면 서버 안에서 읽어 같은 합계를 내고 상태 파일도 남긴다", async () => {
+    await writeFile(log, line("m1", 10) + line("m2", 20));
+    const s = createServerUsage();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    await refreshUsage(s, projects, cache, async () => {
+      throw new Error("자식 프로세스가 코드 1로 끝났어요");
+    });
+    warn.mockRestore();
+    expect(sum(s)).toEqual({ requests: 2, output: 30 });
+    const t = createUsageState();
+    expect(await loadCache(t, cache)).toBe(true);
+    expect(sum(t)).toEqual({ requests: 2, output: 30 });
+  });
+
+  it("자식이 실패해도 서버는 앞서 자식이 남긴 상태 파일에서 이어 읽는다", async () => {
+    await writeFile(log, line("m1", 10));
+    const s = createServerUsage();
+    await refreshUsage(s, projects, cache, childLikeScript);
+    const more = line("m2", 20);
+    await appendFile(log, more);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    await refreshUsage(s, projects, cache, async () => {
+      throw new Error("자식 프로세스가 600초 안에 끝나지 않아 멈췄어요");
+    });
+    warn.mockRestore();
+    expect(sum(s)).toEqual({ requests: 2, output: 30 });
+    expect(s.readBytes).toBe(Buffer.byteLength(more));
+  });
+
+  it("실제 자식 스크립트가 TS 원본으로 기록을 읽어 상태 파일을 쓰고 요약을 돌려준다", async () => {
+    await writeFile(log, line("m1", 10) + line("m2", 5));
+    const got = await scanInChild(projects, cache);
+    expect(got.readBytes).toBe(
+      Buffer.byteLength(line("m1", 10) + line("m2", 5)),
+    );
+    expect(got.files).toBe(1);
+    expect(sum(got)).toEqual({ requests: 2, output: 15 });
+    const t = createUsageState();
+    expect(await loadCache(t, cache)).toBe(true);
+    expect(sum(t)).toEqual({ requests: 2, output: 15 });
+  });
+});
+
+/** 띄운 척하는 자식 프로세스: 출력과 끝남을 시험이 정한다 */
+function fakeChild() {
+  const child = Object.assign(new EventEmitter(), {
+    stdout: new PassThrough(),
+    stderr: new PassThrough(),
+    kill: vi.fn(() => true),
+  });
+  const start = () => child as unknown as ChildProcess;
+  return { child, start };
+}
+
+describe("자식 프로세스 다루기", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("마지막 줄의 요약을 돌려준다", async () => {
+    const { child, start } = fakeChild();
+    const got = scanInChild("/logs", "/state/usage-cache.json", { start });
+    const summary = {
+      readBytes: 4096,
+      files: 3,
+      buckets: [],
+      recent: [],
+      cwds: [[PROJECT, [["/home/me/personal/projects/starship", 1]]]],
+    };
+    // 큰 요약은 여러 조각으로 온다.
+    const text = JSON.stringify(summary);
+    child.stdout.write(`읽는 중\n${text.slice(0, 20)}`);
+    child.stdout.end(`${text.slice(20)}\n`);
+    await once(child.stdout, "end");
+    child.emit("close", 0, null);
+    await expect(got).resolves.toEqual(summary);
+  });
+
+  it("0이 아닌 코드로 끝나면 stderr 끝을 담아 거절한다", async () => {
+    const { child, start } = fakeChild();
+    const got = scanInChild("/logs", "/state/usage-cache.json", { start });
+    child.stderr.end("ENOSPC: no space left on device\n");
+    await once(child.stderr, "end");
+    child.emit("close", 1, null);
+    await expect(got).rejects.toThrow(
+      "자식 프로세스가 코드 1로 끝났어요: ENOSPC: no space left on device",
+    );
+  });
+
+  it("출력 형식이 다르면 거절한다", async () => {
+    const { child, start } = fakeChild();
+    const got = scanInChild("/logs", "/state/usage-cache.json", { start });
+    child.stdout.end('{"readBytes":4096}\n');
+    await once(child.stdout, "end");
+    child.emit("close", 0, null);
+    await expect(got).rejects.toThrow("자식 프로세스 출력 형식이 달라요");
+  });
+
+  it("시간 안에 끝나지 않으면 SIGKILL로 죽이고 거절한다", async () => {
+    vi.useFakeTimers();
+    const { child, start } = fakeChild();
+    const got = scanInChild("/logs", "/state/usage-cache.json", {
+      start,
+      timeoutMs: 3000,
+    });
+    const rejected = expect(got).rejects.toThrow(
+      "자식 프로세스가 3초 안에 끝나지 않아 멈췄어요",
+    );
+    vi.advanceTimersByTime(2999);
+    expect(child.kill).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(child.kill).toHaveBeenCalledWith("SIGKILL");
+    await rejected;
+  });
+
+  it("자식을 띄우지 못하면(error) 그 오류로 거절한다", async () => {
+    const { child, start } = fakeChild();
+    const got = scanInChild("/logs", "/state/usage-cache.json", { start });
+    child.emit("error", new Error("spawn node ENOENT"));
+    await expect(got).rejects.toThrow("spawn node ENOENT");
   });
 });
