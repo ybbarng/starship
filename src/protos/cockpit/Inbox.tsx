@@ -895,8 +895,8 @@ function FoldBar({
         )}
         {folded.length > 0 && !open && (
           <span
-            className="text-[11px] text-white/35"
-            title="세션을 멈추게 한 것, 바깥으로 나가는 일의 승인, 내가 알아야 답할 수 있는 질문만 펼쳐 둬요"
+            className="text-[11px] text-white/50"
+            title="세션을 멈추게 한 것, 바깥으로 나가는 일의 승인, 내가 알아야 답할 수 있는 질문, 지우거나 되돌리기 어려운 일만 펼쳐 둬요"
           >
             급하지 않아 접어 뒀어요
           </span>
@@ -924,7 +924,7 @@ function FoldBar({
             <button
               type="button"
               onClick={() => setBulk({ phase: "idle" })}
-              className="ml-2 text-white/40 hover:text-white/75"
+              className="ml-2 text-white/50 hover:text-white/75"
             >
               닫기
             </button>
@@ -957,7 +957,7 @@ function FoldBar({
             ))}
           </ul>
           {bulk.plan.skipped.length > 0 && (
-            <p className="mt-1 text-[11px] text-white/45">
+            <p className="mt-1 text-[11px] text-white/50">
               추천이 없는 {bulk.plan.skipped.length}건은 건너뛰어요.
             </p>
           )}
