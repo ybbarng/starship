@@ -59,6 +59,11 @@ export function gbText(gb: number): string {
   return gb >= 10 ? `${Math.round(gb)}GB` : `${gb.toFixed(1)}GB`;
 }
 
+/** 디스크 여유 GB 글. 비서 기록은 df -g라 GB 아래를 버린다. 그래서 0은 "1GB 미만"이다 */
+export function diskText(gb: number): string {
+  return gb < 1 ? "1GB 미만" : gbText(gb);
+}
+
 /** 바이트 글: 641979 → "627KB", 1208785 → "1.2MB" */
 export function bytesLabel(b: number): string {
   if (b < 1024) return `${Math.round(b)}B`;
@@ -106,7 +111,7 @@ export function headline(now: PerfNow | undefined): Headline {
   if (now.diskFreeGb !== undefined)
     parts.push({
       level: diskLevel(now.diskFreeGb),
-      why: `디스크 ${gbText(now.diskFreeGb)} 남음`,
+      why: `디스크 ${diskText(now.diskFreeGb)} 남음`,
     });
   const level = worst(parts.map((p) => p.level));
   const reasons = parts
@@ -170,7 +175,7 @@ export function summaryRows(
     {
       id: "diskMinGb",
       label: "가장 적었던 디스크 여유",
-      fmt: gbText,
+      fmt: diskText,
       lowIsBad: true,
     },
     { id: "linkBadMin", label: "회선 나쁨", fmt: (v) => `${Math.round(v)}분` },

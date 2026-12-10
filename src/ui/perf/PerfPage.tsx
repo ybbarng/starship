@@ -15,6 +15,7 @@ import {
   coreShare,
   cpuLevel,
   diskLevel,
+  diskText,
   gbLabel,
   gbText,
   headline,
@@ -448,7 +449,7 @@ function NowGrid({ n, perf }: { n: PerfNow; perf: Perf }) {
         {n.diskFreeGb !== undefined ? (
           <div className="flex flex-col gap-2 text-[12.5px]">
             <p className="text-[24px] font-semibold tabular-nums">
-              {gbText(n.diskFreeGb)}
+              {diskText(n.diskFreeGb)}
               <span className="ml-1 text-[12px] font-normal text-white/55">
                 남음
               </span>
@@ -457,12 +458,12 @@ function NowGrid({ n, perf }: { n: PerfNow; perf: Perf }) {
               ratio={Math.min(1, n.diskFreeGb / 100)}
               color={COLOR[diskLevel(n.diskFreeGb)]}
               marks={[0.1, 0.3]}
-              label={`디스크 여유 ${gbText(n.diskFreeGb)}, 100GB 기준`}
+              label={`디스크 여유 ${diskText(n.diskFreeGb)}, 100GB 기준`}
             />
             <p className="text-white/55">
               30GB 밑이면 주의, 10GB 밑이면 무거움
               {week?.diskMinGb !== undefined
-                ? ` · 7일 중 가장 적을 때 ${gbText(week.diskMinGb)}`
+                ? ` · 7일 중 가장 적을 때 ${diskText(week.diskMinGb)}`
                 : ""}
             </p>
           </div>

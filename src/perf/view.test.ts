@@ -7,6 +7,7 @@ import {
   coreShare,
   cpuLevel,
   diskLevel,
+  diskText,
   gbLabel,
   headline,
   summaryRows,
@@ -75,6 +76,12 @@ describe("글 만들기", () => {
   it("MB를 GB로 적되 10GB부터는 소수점을 뗀다", () => {
     expect(gbLabel(7082)).toBe("6.9GB");
     expect(gbLabel(12_800)).toBe("13GB");
+  });
+
+  it("디스크 여유는 GB 아래를 버린 값이라 0을 1GB 미만으로 적는다", () => {
+    expect(diskText(0)).toBe("1GB 미만");
+    expect(diskText(6)).toBe("6.0GB");
+    expect(diskText(52)).toBe("52GB");
   });
 
   it("지난 1분 송수신 바이트를 KB·MB로 적는다", () => {
@@ -161,7 +168,7 @@ describe("summaryRows", () => {
       12,
     );
     expect(rows.map((r) => [r.id, r.texts, r.lowIsBad ?? false])).toEqual([
-      ["diskMinGb", ["6.0GB", "0.0GB"], true],
+      ["diskMinGb", ["6.0GB", "1GB 미만"], true],
       ["drops", ["0번", "1번"], false],
     ]);
   });
