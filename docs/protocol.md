@@ -169,6 +169,13 @@ Starship은 화면만 맡는다. 할 일·교신·승무원·계기판 데이터
 | `actions` | `focus` 그곳으로 가기 · `answer` 바로 답하기 · `snooze` 미루기 · `dismiss` 치우기 · `handoff` 비서에게 넘기기 |
 | `choices` | `answer`로 고를 선택지 |
 | `url` | 원래 서비스 주소. http(s)만 받는다(`javascript:`·`data:`·`file:`은 형식 검사에 걸려 그 할 일만 빠진다). Hail의 `url`, ActionResult의 `openUrl`, 지도 구역 링크의 `url`도 같다 |
+| `urgent` | 급한 일인가(선택, 2026-12-10). 화면의 숫자(결재함 "결재 n", 경고등 "내 차례", 선실 "할 일" 배지, Dock 배지)는 급한 할 일만 센다. 없으면 급한 것으로 본다(이 필드를 모르는 본부와 맞추려고) |
+
+**급한 일(`urgent`)은 본부가 정한다.** 할 일이 너무 많아 숫자를 보고도 다 안 보게 돼서(2026-12-10 사용자 결정) 나를 막는 것만 센다.
+
+- `true`: 세션이 물음에 멈춘 질문·허락·입력(`question`·`permission`·`input`), 책상의 `blocks: true` 기다림, 사람이 보낸 부름(채팅·이슈 트래커·문서의 `mention`)과 코드 리뷰 요청, 그날 날짜 할 일.
+- `false`: `blocks`가 없는 책상 기다림, 경보(`alert`), 자동 리뷰 확인, 날짜가 지난 날짜 할 일, 세션이 차례를 마친 답(`reply`).
+- 화면은 `false`인 할 일을 결재함 "쌓인 결정"에 접어 두고 숫자에 넣지 않는다. `reply`는 이 필드와 상관없이 늘 세지 않는다([cockpit-inbox.md](cockpit-inbox.md)).
 
 **정렬은 서버가 정한다.** 권장: 세션이 멈춰 있는 것(permission·question·input) → 세션이 끝난 것(reply) → 사람이 부른 것 → 나머지, 같은 단계에서는 오래 기다린 순.
 

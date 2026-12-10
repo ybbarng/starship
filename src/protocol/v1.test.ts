@@ -107,6 +107,28 @@ describe("Snapshot: 틀린 항목만 빼기", () => {
     expect(snap.problems).toBeUndefined();
   });
 
+  it("할 일의 urgent는 참·거짓 그대로 남고, 없으면 비어 있다", () => {
+    const snap = Snapshot.parse(
+      base({
+        tasks: [
+          task("t1", { urgent: true }),
+          task("t2", { urgent: false }),
+          task("t3"),
+        ],
+      }),
+    );
+    expect(snap.tasks.map((t) => t.urgent)).toEqual([true, false, undefined]);
+    expect(snap.problems).toBeUndefined();
+  });
+
+  it("urgent가 참·거짓이 아니면 그 할 일만 빠진다", () => {
+    const snap = Snapshot.parse(
+      base({ tasks: [task("t1", { urgent: "yes" }), task("t2")] }),
+    );
+    expect(snap.tasks.map((t) => t.id)).toEqual(["t2"]);
+    expect(snap.problems?.[0]).toMatch(/^tasks\[0\] \(id t1\): urgent/);
+  });
+
   it("한 번 읽은 결과를 다시 읽어도 같다(화면이 한 번 더 parse한다)", () => {
     const once = Snapshot.parse(
       base({ tasks: [task("t1"), task("t2", { actions: ["fly"] })] }),

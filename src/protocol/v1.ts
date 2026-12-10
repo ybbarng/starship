@@ -105,6 +105,11 @@ export const Task = z.object({
   choices: z.array(z.string().min(1)).optional(),
   /** 원래 서비스에서 여는 주소. */
   url: WebUrl.optional(),
+  /**
+   * 급한 일인가(2026-12-10). 화면의 숫자(결재 n·배지·경고등)는 급한 것만 센다.
+   * false면 결재함 "쌓인 결정"에 접어 둔다. 없으면(옛 본부) 급한 것으로 본다. 뜻은 docs/protocol.md.
+   */
+  urgent: z.boolean().optional(),
 });
 export type Task = z.infer<typeof Task>;
 
