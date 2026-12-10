@@ -39,6 +39,7 @@ import { foldRelays, stalledCount } from "@/relay/fold";
 import { CrewTasks, crewTaskCount } from "@/ui/desk/CrewTasks";
 import { FilePane } from "@/ui/files/FilePane";
 import { FilePaneProvider } from "@/ui/files/paneTarget";
+import { syncViewParam } from "@/ui/files/viewParam";
 import { FacilityBoard } from "@/ui/hq/FacilityBoard";
 import { RelayBoard } from "@/ui/hq/RelayBoard";
 import { Toasts } from "@/ui/kit";
@@ -67,18 +68,6 @@ type CabinProps = {
   /** 처음부터 지도 자리에 띄울 파일(주소의 ?view=). html·md만 받는다 */
   initialView?: string;
 };
-
-/** 주소의 ?view=를 지금 띄운 파일과 맞춘다. 새로 고쳐도 같은 파일이 남고, 닫으면 지운다 */
-function syncViewParam(path: string | null) {
-  try {
-    const url = new URL(window.location.href);
-    if (path) url.searchParams.set("view", path);
-    else url.searchParams.delete("view");
-    window.history.replaceState(null, "", url);
-  } catch {
-    // 주소를 못 바꿔도 화면은 바뀐다
-  }
-}
 
 /** 승무원이 바뀌면 고른 판·구역을 처음으로 돌린다 */
 export function Cabin(props: CabinProps) {

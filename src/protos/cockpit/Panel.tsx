@@ -651,6 +651,14 @@ export const Dashboard = memo(function Dashboard({
               보안 구역
               <span className="text-white/50">1Password 기록 →</span>
             </NextLink>
+            <NextLink
+              href="/perf"
+              data-perf-link
+              className={`flex items-baseline justify-between rounded-lg px-3 py-1.5 text-[11px] text-white/55 hover:text-white ${styles.bay}`}
+            >
+              맥 성능
+              <span className="text-white/50">CPU·메모리·리포트 →</span>
+            </NextLink>
             <NavMini onPicker={onPicker} />
           </div>
         </div>
