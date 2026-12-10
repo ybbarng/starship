@@ -314,10 +314,13 @@ function Bar({
  * 시간마다 최소~최대를 세로 막대로, 평균을 흰 가로선으로 긋는다. 세로축은 0~100 고정이다(축이 움직이면 높낮이를 못 잰다).
  * macOS는 경고·위험 기준 %를 공개하지 않아 기준선을 긋지 않는다. 막대에 마우스를 올리면 그 시간 최소·최대·평균.
  */
-/** 압력 막대 색: 그 시간 가장 나빴던 macOS 단계가 경고면 노랑, 위험이면 빨강, 그 밖(정상·없음)은 보라 */
+/**
+ * 압력 막대 색: 그 시간 가장 나빴던 macOS 단계가 경고면 노랑, 위험이면 빨강, 그 밖(정상·없음)은 어두운 회청색.
+ * 정상 막대를 어둡게 둬야 경고·위험 막대가 색이 아니라 밝기로도 튄다(보라는 빨강과 밝기가 같아 색약이면 구분이 어렵다).
+ */
 function barColor(worst: string | undefined): string {
   const lv = pressureLevel(worst);
-  return lv === "warn" || lv === "bad" ? COLOR[lv] : "#a58cff";
+  return lv === "warn" || lv === "bad" ? COLOR[lv] : "#5b6b85";
 }
 
 function PressureChart({
