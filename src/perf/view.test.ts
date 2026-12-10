@@ -90,9 +90,10 @@ describe("글 만들기", () => {
     expect(bytesLabel(800)).toBe("800B");
   });
 
-  it("프로그램 CPU를 코어 몫으로 적는다", () => {
-    expect(coreShare(197.8)).toBe("코어 2개쯤");
-    expect(coreShare(33.2)).toBe("코어 하나의 33%");
+  it("프로그램 CPU는 맥 전체로 나누지 않고 코어 몇 개 분량인지 소수 첫째 자리로 적는다", () => {
+    expect(coreShare(197.8)).toBe("코어 2.0개");
+    expect(coreShare(33.2)).toBe("코어 0.3개");
+    expect(coreShare(121)).toBe("코어 1.2개");
   });
 
   it("막대는 가장 많이 쓴 프로그램을 끝으로 두되 코어 하나보다 짧게 잡지 않는다", () => {
@@ -123,7 +124,7 @@ describe("headline", () => {
     expect(h.reasons).toEqual([
       "스왑 8.8GB",
       "디스크 5.0GB 남음",
-      "CPU 코어 대비 70%",
+      "CPU 맥 전체의 70%",
     ]);
   });
 

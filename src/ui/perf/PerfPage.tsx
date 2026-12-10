@@ -376,7 +376,12 @@ function NowGrid({ n, perf }: { n: PerfNow; perf: Perf }) {
               <CpuGauge pct={pct} level={cpuLevel(pct)} />
             </div>
             <p className="text-center text-[12.5px] text-white/75">
-              {Math.round(n.cpuTotal ?? 0)}% / {n.cores}코어 = {pct}%
+              맥 전체의 {pct}% · 코어 {n.cores}개 중{" "}
+              {((n.cpuTotal ?? 0) / 100).toFixed(1)}개 분량
+            </p>
+            <p className="text-[11.5px] leading-snug text-white/55">
+              성능 코어와 효율 코어가 나뉜 맥은 50%쯤이어도 성능 코어는 이미 다
+              찼을 수 있어요.
             </p>
           </>
         ) : (
@@ -551,7 +556,7 @@ function Apps({
   return (
     <Card title={title} attr={attr} dim={dim}>
       <p className="-mt-1 text-[11.5px] text-white/50">
-        {hint} · CPU는 코어 하나가 100%
+        {hint} · 코어 하나를 꽉 채우면 1.0개
       </p>
       {apps.length === 0 ? (
         <p className="text-[13px] text-white/60">값이 없어요</p>
@@ -569,16 +574,10 @@ function Apps({
               <Bar
                 ratio={appRatio(a.cpu, max)}
                 color="#7ce0ff"
-                label={`${a.n} CPU ${Math.round(a.cpu)}%`}
+                label={`${a.n} CPU ${coreShare(a.cpu)}`}
               />
-              <span
-                className="w-[9.5rem] text-right tabular-nums text-white/70"
-                title={coreShare(a.cpu)}
-              >
-                {Math.round(a.cpu)}%
-                <span className="ml-1 text-[11px] text-white/50">
-                  {coreShare(a.cpu)}
-                </span>
+              <span className="w-[5.5rem] text-right tabular-nums text-white/70">
+                {coreShare(a.cpu)}
               </span>
             </li>
           ))}
@@ -609,7 +608,7 @@ function Summary({ perf, cores }: { perf: Perf; cores?: number }) {
         </span>
         {cores ? (
           <span className="font-normal text-white/50">
-            CPU는 코어 {cores}개 대비
+            CPU는 맥 전체(코어 {cores}개) 대비
           </span>
         ) : null}
       </h2>

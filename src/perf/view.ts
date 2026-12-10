@@ -74,10 +74,12 @@ export function bytesLabel(b: number): string {
   return `${(mb / 1024).toFixed(1)}GB`;
 }
 
-/** 프로그램 CPU를 코어 몫으로: 197.8 → "코어 2개쯤", 33.2 → "코어 하나의 33%" */
+/**
+ * 프로그램 CPU를 코어 몇 개 분량으로: 121 → "코어 1.2개", 33.2 → "코어 0.3개".
+ * 맥 전체로 나누면 코어 하나를 꽉 채운 병목이 8%처럼 작게 보여 가려지므로 나누지 않는다(2026-12-10 사용자 결정).
+ */
 export function coreShare(cpu: number): string {
-  if (cpu < 95) return `코어 하나의 ${Math.round(cpu)}%`;
-  return `코어 ${Math.round(cpu / 100)}개쯤`;
+  return `코어 ${(cpu / 100).toFixed(1)}개`;
 }
 
 export type Headline = { level: Level; text: string; reasons: string[] };
@@ -102,7 +104,7 @@ export function headline(now: PerfNow | undefined): Headline {
   const parts: { level: Level; why: string }[] = [];
   const pct = corePct(now.cpuTotal, now.cores);
   if (pct !== undefined)
-    parts.push({ level: cpuLevel(pct), why: `CPU 코어 대비 ${pct}%` });
+    parts.push({ level: cpuLevel(pct), why: `CPU 맥 전체의 ${pct}%` });
   if (now.mem?.swapMb !== undefined)
     parts.push({
       level: swapLevel(now.mem.swapMb),
