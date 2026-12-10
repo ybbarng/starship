@@ -3,7 +3,7 @@
   "title": "Starship",
   "goal": "세션들을 우주선 승무원으로 보며, 나를 기다리는 것·하는 일·쓴 연료를 한 화면(조종석)에서 묻지 않고 보고 답한다",
   "baselineAt": "2026-10-25",
-  "updatedAt": "2026-12-10T03:10:00.000Z",
+  "updatedAt": "2026-12-10T05:16:00.000Z",
   "regions": [
     {
       "id": "protocol",
@@ -530,6 +530,26 @@
         {
           "label": "inboxTriage.ts",
           "path": "src/protos/cockpit/inboxTriage.ts"
+        }
+      ]
+    },
+    {
+      "id": "inbox-urgent",
+      "title": "급한 것만 세기와 쌓인 결정",
+      "parent": "cockpit-inbox",
+      "status": "done",
+      "size": 1,
+      "summary": "본부의 urgent로 결재 n·경고등·배지가 급한 할 일만 셈(Dock 배지는 답해 둔 것도 뺌). 급하지 않은 것은 목차 맨 아래 '쌓인 결정'에 승무원별로 접고, 모두 추천대로는 그 칸에서 같은 안전장치로",
+      "since": "2026-12-10",
+      "found": "2026-12-10",
+      "links": [
+        {
+          "label": "cockpit-inbox.md",
+          "path": "docs/cockpit-inbox.md"
+        },
+        {
+          "label": "inboxGroups.ts",
+          "path": "src/protos/cockpit/inboxGroups.ts"
         }
       ]
     },

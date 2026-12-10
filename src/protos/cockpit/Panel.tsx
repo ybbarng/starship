@@ -24,8 +24,10 @@ import {
   inboxOrder,
   isDecision,
   lastReplies,
+  PILE_KEY,
   pickGroup,
   pickReview,
+  pileGroup,
   REVIEW_PREFIX,
   repick,
   reviewLane,
@@ -583,19 +585,30 @@ export const Dashboard = memo(function Dashboard({
   const order = useMemo(() => inboxOrder(reviews, ordered), [reviews, ordered]);
   // 고른 묶음이 사라지면(다 처리하면) 지난 순서에서 이웃을 고른다(inboxGroups.ts repick).
   // 그리는 이번 판에 바로 쓰고, 고른 상태에도 적어 옛 열쇠가 남지 않게 한다.
+  // 쌓인 결정(급하지 않은 할 일)은 목차 맨 아래 한 줄. 이어 고르기 순서(order)에는 넣지 않아서,
+  // 승무원 묶음을 다 처리해도 쌓인 결정이 저절로 열리지 않는다(접힌 것이 기본, 2026-12-10)
+  const pile = useMemo(
+    () => pileGroup(tasks, crewById, now),
+    [tasks, crewById, now],
+  );
   const lastOrder = useRef(order);
-  const current = repick(lastOrder.current, order, picked);
+  const current =
+    picked === PILE_KEY && pile
+      ? PILE_KEY
+      : repick(lastOrder.current, order, picked);
   useEffect(() => {
     lastOrder.current = order;
     if (current !== picked) onPick(current);
   }, [order, current, picked, onPick]);
-  // 리뷰 칸에서 고른 서류가 있으면 그 한 장, 아니면 승무원 묶음
+  // 리뷰 칸에서 고른 서류가 있으면 그 한 장, 쌓인 결정을 골랐으면 그 묶음, 아니면 승무원 묶음
   // pickReview는 부를 때마다 새 묶음을 만들어서, 결재 서류(InboxSheet memo)가 매번 다시 그려지지 않게 묶어 둔다
   const group = useMemo(
     () =>
-      pickReview(reviews, current, crewById, now) ??
-      pickGroup(ordered, current),
-    [reviews, current, crewById, now, ordered],
+      current === PILE_KEY
+        ? pile
+        : (pickReview(reviews, current, crewById, now) ??
+          pickGroup(ordered, current)),
+    [reviews, current, crewById, now, ordered, pile],
   );
   const firstReview = reviews.tasks[0];
   return (
@@ -622,6 +635,7 @@ export const Dashboard = memo(function Dashboard({
           rows={rows}
           crewById={crewById}
           reviews={reviews}
+          pile={pile}
           selected={group?.key}
           crew={crew}
           now={now}

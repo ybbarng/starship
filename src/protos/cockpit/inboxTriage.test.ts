@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { Desk, Waiting } from "@/protocol/desk";
 import type { Task } from "@/protocol/v1";
-import { askReason, mustSee, recommendedPlan, splitInbox } from "./inboxTriage";
+import {
+  askReason,
+  bulkCandidates,
+  mustSee,
+  recommendedPlan,
+  splitInbox,
+} from "./inboxTriage";
 
 const CREW = "web-shop";
 const NOW = Date.parse("2026-12-09T10:00:00+09:00");
@@ -219,5 +225,38 @@ describe("모두 추천대로", () => {
     const plan = recommendedPlan([t], CREW, deskOf([w]));
     expect(plan.sends).toEqual([]);
     expect(plan.skipped.map((x) => x.id)).toEqual(["desk:web-shop:entry"]);
+  });
+});
+
+describe("쌓인 결정에서 모두 추천대로(2026-12-10)", () => {
+  // 본부는 blocks가 없는 책상 기다림을 모두 urgent: false로 보낸다. 그래도 위험한 것은 한꺼번에 답하지 않는다
+  const piled = (w: Waiting) => taskOf(w, { urgent: false });
+  const same = decide("same", "물을 까닭: 양쪽이 비슷함");
+  const drop = decide("drop", "물을 까닭: 삭제\n옛 캐시 폴더를 지워요");
+  const hard = decide("hard", "물을 까닭: 되돌리기 어려움\n표 구조를 바꿔요");
+  const push = decide("push", "물을 까닭: 바깥으로 나감\nmain에 올려요");
+  const mine = decide("mine", "물을 까닭: 사용자만 아는 정보");
+
+  it("삭제·되돌리기 어려움·바깥 일·사용자만 아는 질문은 후보에서 빠지고 양쪽이 비슷한 고르기만 보낸다", () => {
+    const all = [same, drop, hard, push, mine];
+    const candidates = bulkCandidates(all.map(piled), CREW, deskOf(all));
+    const plan = recommendedPlan(candidates, CREW, deskOf(all));
+    expect(plan.sends.map((s) => [s.task.id, s.answer])).toEqual([
+      ["desk:web-shop:same", "결제 칸 안에 바로 입력"],
+    ]);
+  });
+
+  it("책상을 아직 못 읽었으면 후보가 없다", () => {
+    expect(bulkCandidates([piled(same)], CREW, undefined)).toEqual([]);
+  });
+
+  it("책상 밖에서 온 쌓인 일(경보 등)은 후보가 아니다", () => {
+    const alert = taskOf(same, {
+      id: "ci-red",
+      kind: "alert",
+      source: { kind: "monitor", service: "ci" },
+      urgent: false,
+    });
+    expect(bulkCandidates([alert], CREW, deskOf([same]))).toEqual([]);
   });
 });

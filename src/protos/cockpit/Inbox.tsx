@@ -38,6 +38,7 @@ import { focusLost, focusPaper, indexButton, sheetPapers } from "./inboxFocus";
 import {
   type InboxGroup,
   LOOSE_KEY,
+  PILE_KEY,
   REVIEW_LATE_MS,
   REVIEW_PREFIX,
   type ReviewLane,
@@ -45,6 +46,7 @@ import {
 } from "./inboxGroups";
 import { type InboxRow, nestedCrewIds, teamsByForeman } from "./inboxTeams";
 import {
+  bulkCandidates,
   type RecommendedPlan,
   recommendedPlan,
   splitInbox,
@@ -56,6 +58,7 @@ const LATE_MS = 3600_000;
 
 function groupName(g: InboxGroup): string {
   if (g.key === LOOSE_KEY) return "새 일";
+  if (g.key === PILE_KEY) return "쌓인 결정";
   if (g.crew) return g.crew.name;
   // 리뷰 칸에서 연 한 장: 승무원 목록에 없으면 crewId, 승무원 없이 왔으면 "새 일"
   if (g.key.startsWith(REVIEW_PREFIX)) return g.tasks[0]?.crewId ?? "새 일";
@@ -417,11 +420,76 @@ function ForemanRow({
   );
 }
 
+/**
+ * 목차 맨 아래 "쌓인 결정" 줄(2026-12-10): 급하지 않은 할 일. 숫자는 노랑 결재 배지가 아니라 흐린 칸으로,
+ * 머리의 "결재 n"에 더하지 않는다. 누르면 승무원별로 접힌 쌓인 결정이 열린다.
+ */
+function PileItem({
+  pile,
+  on,
+  now,
+  onSelect,
+}: {
+  pile: InboxGroup;
+  on: boolean;
+  now: number;
+  onSelect: (key: string) => void;
+}) {
+  return (
+    <div className="mt-2 border-t border-white/[0.07] pt-1.5">
+      <button
+        type="button"
+        data-inbox-group={pile.key}
+        data-inbox-pile={pile.tasks.length}
+        aria-pressed={on}
+        onClick={() => onSelect(pile.key)}
+        className={`relative block w-full rounded-md px-2 py-1.5 text-left transition ${
+          on
+            ? "bg-[#7fb8ff]/[0.13] shadow-[inset_2px_0_0_#7fb8ff]"
+            : "hover:bg-white/[0.06]"
+        }`}
+      >
+        <NameFirst
+          className="text-[12px]"
+          name={
+            <>
+              <span className="h-[7px] w-[7px] shrink-0 rounded-[2px] border border-white/40" />
+              <span
+                className={`truncate font-semibold ${on ? "text-white" : "text-white/70"}`}
+              >
+                쌓인 결정
+              </span>
+            </>
+          }
+        >
+          <span
+            title="급하지 않은 할 일. 결재 수·배지·경고등에 넣지 않아요"
+            className="rounded-full bg-white/[0.12] px-1.5 text-[10.5px] leading-[15px] font-bold text-white/70 tabular-nums"
+          >
+            {pile.tasks.length}
+          </span>
+        </NameFirst>
+        <span className="mt-0.5 flex min-w-0 items-center gap-1.5 pl-[13px] text-[10.5px]">
+          <span className="min-w-0 flex-1 truncate text-white/50">
+            급하지 않아 세지 않아요 · {pile.sections?.length ?? 0}곳
+          </span>
+          <span
+            className={`shrink-0 font-mono tabular-nums ${ageTone(pile.oldest, now)}`}
+          >
+            {ago(pile.oldest, now)}
+          </span>
+        </span>
+      </button>
+    </div>
+  );
+}
+
 function InboxIndexView({
   groups,
   rows,
   crewById,
   reviews,
+  pile,
   selected,
   crew,
   now,
@@ -434,6 +502,8 @@ function InboxIndexView({
   crewById: ReadonlyMap<string, Crew>;
   /** 맨 위 코드 리뷰 칸(reviewLane) */
   reviews: ReviewLane;
+  /** 목차 맨 아래 "쌓인 결정"(pileGroup). 없으면 숨긴다 */
+  pile?: InboxGroup;
   selected: string | undefined;
   crew: Crew[];
   now: number;
@@ -503,6 +573,14 @@ function InboxIndexView({
             </li>
           )}
         </ul>
+        {pile && (
+          <PileItem
+            pile={pile}
+            on={pile.key === selected}
+            now={now}
+            onSelect={onSelect}
+          />
+        )}
         {others.length > 0 && (
           <>
             <div className="mt-2 mb-1 px-1 text-[10px] text-white/50">
@@ -720,14 +798,18 @@ function SheetHeader({
       ]
         .filter(Boolean)
         .join(" · ") || CONTEXT_LABEL[c.context]
-    : "승무원 없이 온 일이에요(감시·알림·리뷰). 하나씩 보고 치우거나 원래 자리로 가요.";
+    : group.key === PILE_KEY
+      ? `본부가 급하지 않다고 한 일 ${group.sections?.length ?? 0}곳이에요. 숫자에 넣지 않아요. 승무원별로 펼쳐 보거나 추천대로 한꺼번에 답해요.`
+      : "승무원 없이 온 일이에요(감시·알림·리뷰). 하나씩 보고 치우거나 원래 자리로 가요.";
   return (
     <header className="shrink-0 border-b border-white/[0.07] px-4 pt-2.5 pb-2">
       <div className="mb-1 flex items-center gap-2 text-[10px] font-semibold tracking-[0.24em] text-[#7fb8ff]/70">
         <span>
           {group.key.startsWith(REVIEW_PREFIX)
             ? "결재함 · 코드 리뷰"
-            : "결재함"}
+            : group.key === PILE_KEY
+              ? "결재함 · 세지 않음"
+              : "결재함"}
         </span>
         <span className="h-px flex-1 bg-[#7fb8ff]/15" />
         <span className="font-mono tracking-normal text-white/50 tabular-nums">
@@ -781,6 +863,10 @@ function SheetPapers({ group, now }: { group: InboxGroup; now: number }) {
       showContext={!group.crew}
     />
   );
+  if (group.key === PILE_KEY)
+    return (
+      <PilePapers sections={group.sections ?? []} now={now} paper={paper} />
+    );
   if (!group.crew || group.key.startsWith(REVIEW_PREFIX))
     return <>{group.tasks.map(paper)}</>;
   return (
@@ -818,8 +904,17 @@ function TriagedPapers({
         <FoldBar
           crewId={crewId}
           desk={desk}
-          folded={folded}
-          noneShown={shown.length === 0}
+          count={folded.length}
+          label={`${shown.length === 0 ? "꼭 볼 것은 없어요 · " : ""}나머지 ${folded.length}건`}
+          hint={
+            <span
+              className="text-[11px] text-white/50"
+              title="세션을 멈추게 한 것, 바깥으로 나가는 일의 승인, 내가 알아야 답할 수 있는 질문, 지우거나 되돌리기 어려운 일만 펼쳐 둬요"
+            >
+              급하지 않아 접어 뒀어요
+            </span>
+          }
+          bulkFrom={folded}
           open={open}
           onToggle={() => setOpen((v) => !v)}
           bulk={bulk}
@@ -831,12 +926,117 @@ function TriagedPapers({
   );
 }
 
+/**
+ * "쌓인 결정" 묶음의 서류(2026-12-10): 승무원별로 접어 두고, 펼치면 그 승무원의 쌓인 것을 모두 보인다.
+ * 숫자(결재 n·배지·경고등)에는 넣지 않는다(inboxGroups.ts pileGroup).
+ */
+function PilePapers({
+  sections,
+  now,
+  paper,
+}: {
+  sections: InboxGroup[];
+  now: number;
+  paper: (t: Task) => ReactNode;
+}) {
+  return (
+    <>
+      {sections.map((s) =>
+        s.key === LOOSE_KEY ? (
+          <PileSection
+            key={s.key}
+            section={s}
+            now={now}
+            paper={paper}
+            desk={null}
+          />
+        ) : (
+          <PileCrewSection key={s.key} section={s} now={now} paper={paper} />
+        ),
+      )}
+    </>
+  );
+}
+
+/** 승무원 책상을 읽어 "모두 추천대로"를 쓸 수 있게 한다 */
+function PileCrewSection(props: {
+  section: InboxGroup;
+  now: number;
+  paper: (t: Task) => ReactNode;
+}) {
+  // undefined면 아직 못 읽은 것: splitInbox가 모두 꼭 볼 것으로 두어 "모두 추천대로"가 비어 있다
+  const desk = useCrewDesk(props.section.key).data?.desk;
+  return <PileSection {...props} desk={desk} />;
+}
+
+/**
+ * 쌓인 결정 안 승무원 한 칸. 처음엔 접혀 있다.
+ * "모두 추천대로"는 12-09 거르기의 안전장치를 그대로 쓴다: splitInbox로 꼭 볼 것(세션 멈춤·바깥 일 승인·
+ * 사용자만 아는 질문·삭제·되돌리기 어려움·책상 밖 일·책상에서 못 찾은 것)을 빼고, 남은 것에서
+ * 추천 선택지가 있는 고르기(recommendedPlan)만 보낸다.
+ */
+function PileSection({
+  section,
+  desk,
+  now,
+  paper,
+}: {
+  section: InboxGroup;
+  /** 승무원 책상. 승무원 없는 칸은 null(추천대로 보낼 것이 없다) */
+  desk: Desk | null | undefined;
+  now: number;
+  paper: (t: Task) => ReactNode;
+}) {
+  const crewId = section.key === LOOSE_KEY ? "" : section.key;
+  const bulkFrom = useMemo(
+    () => (crewId ? bulkCandidates(section.tasks, crewId, desk) : []),
+    [section.tasks, crewId, desk],
+  );
+  const [open, setOpen] = useState(false);
+  const [bulk, setBulk] = useState<BulkState>({ phase: "idle" });
+  return (
+    <>
+      <FoldBar
+        crewId={crewId}
+        desk={desk}
+        count={section.tasks.length}
+        pileKey={section.key}
+        label={
+          <>
+            <span className="font-semibold text-white/80">
+              {groupName(section)}
+            </span>{" "}
+            {section.tasks.length}건
+          </>
+        }
+        hint={
+          <span
+            className={`font-mono text-[11px] tabular-nums ${ageTone(section.oldest, now)}`}
+          >
+            가장 오래 {elapsed(section.oldest, now)}
+            {section.stale > 0 && ` · 묵음 ${section.stale}`}
+          </span>
+        }
+        bulkFrom={bulkFrom}
+        open={open}
+        onToggle={() => setOpen((v) => !v)}
+        bulk={bulk}
+        setBulk={setBulk}
+      />
+      {open && section.tasks.map(paper)}
+    </>
+  );
+}
+
 /** 접힌 묶음 머리: 펼치기 단추와 "모두 추천대로"(화면 안에서 한 번 더 확인하고 보낸다) */
 function FoldBar({
   crewId,
   desk,
-  folded,
-  noneShown,
+  count,
+  label,
+  hint,
+  pileKey,
+  bulkFrom,
   open,
   onToggle,
   bulk,
@@ -844,8 +1044,16 @@ function FoldBar({
 }: {
   crewId: string;
   desk: Desk | null | undefined;
-  folded: Task[];
-  noneShown: boolean;
+  /** 접어 둔 서류 수. 0이면 펼치기 단추를 숨긴다 */
+  count: number;
+  /** 펼치기 단추 글 */
+  label: ReactNode;
+  /** 접혀 있을 때 단추 옆에 붙는 말 */
+  hint?: ReactNode;
+  /** 쌓인 결정의 승무원 칸이면 그 열쇠(화면 확인용 표시) */
+  pileKey?: string;
+  /** "모두 추천대로"로 답할 수 있는 후보. 꼭 볼 것은 부르는 쪽이 이미 뺐다 */
+  bulkFrom: Task[];
   open: boolean;
   onToggle: () => void;
   bulk: BulkState;
@@ -855,8 +1063,8 @@ function FoldBar({
   const mark = useSent((s) => s.mark);
   const toast = useToast((s) => s.show);
   const plan = useMemo(
-    () => recommendedPlan(folded, crewId, desk),
-    [folded, crewId, desk],
+    () => recommendedPlan(bulkFrom, crewId, desk),
+    [bulkFrom, crewId, desk],
   );
   // 선실 카드에서 안을 고를 때와 같은 길: 할 일마다 answer를 보내고, 받으면 보낸 답을 남긴다(DeskPanel WaitCard)
   const send = async (p: RecommendedPlan) => {
@@ -879,9 +1087,14 @@ function FoldBar({
     );
   };
   return (
-    <li data-inbox-fold className="list-none">
+    <li
+      data-inbox-fold
+      data-pile-section={pileKey}
+      data-pile-open={pileKey ? String(open) : undefined}
+      className="list-none"
+    >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border border-white/[0.07] bg-white/[0.02] px-2 py-1.5 text-[12px]">
-        {folded.length > 0 && (
+        {count > 0 && (
           <button
             type="button"
             data-fold-toggle
@@ -890,17 +1103,10 @@ function FoldBar({
             className="flex items-center gap-1 rounded px-1 text-white/65 hover:bg-white/[0.06] hover:text-white"
           >
             <span aria-hidden>{open ? "▾" : "▸"}</span>
-            {noneShown ? "꼭 볼 것은 없어요 · " : ""}나머지 {folded.length}건
+            {label}
           </button>
         )}
-        {folded.length > 0 && !open && (
-          <span
-            className="text-[11px] text-white/50"
-            title="세션을 멈추게 한 것, 바깥으로 나가는 일의 승인, 내가 알아야 답할 수 있는 질문, 지우거나 되돌리기 어려운 일만 펼쳐 둬요"
-          >
-            급하지 않아 접어 뒀어요
-          </span>
-        )}
+        {count > 0 && !open && hint}
         {bulk.phase === "idle" && plan.sends.length > 0 && (
           <button
             type="button"

@@ -1,5 +1,7 @@
 // 결재함 거르기(2026-12-09 사용자 결정): 한 승무원의 결재 가운데 꼭 볼 것만 펼치고 나머지는 접는다.
 // 결재 대부분이 세션 책상의 기다림이라 하나씩 보기 버거웠다. 건수(decisionCount)는 그대로 두고 화면만 거른다.
+// 2026-12-10부터 본부가 urgent를 보내면 급하지 않은 것은 "쌓인 결정"으로 따로 가서, 승무원 묶음에는 접을 것이 거의 남지 않는다.
+// 그때 "모두 추천대로"는 쌓인 결정의 승무원 칸에서 같은 후보(bulkCandidates)로 쓴다. urgent가 없는 옛 본부면 여기 거르기가 그대로 일한다.
 // 화면은 Inbox.tsx(SheetPapers), 설계는 docs/cockpit-inbox.md "꼭 볼 것과 나머지".
 import { type Desk, deskTaskId, type Waiting } from "@/protocol/desk";
 import type { Task } from "@/protocol/v1";
@@ -89,6 +91,19 @@ export function splitInbox(
     else shown.push(t);
   }
   return { shown, folded };
+}
+
+/**
+ * "모두 추천대로"에 넣을 수 있는 후보: 꼭 볼 것을 뺀 나머지(splitInbox의 folded).
+ * 승무원 묶음의 접힌 줄과 쌓인 결정의 승무원 칸(2026-12-10)이 같은 안전장치를 쓰게 한 곳에 둔다.
+ * 삭제·되돌리기 어려움·바깥 일 승인·사용자만 아는 질문·세션 멈춤·책상 밖 일·책상에서 못 찾은 것은 들지 않는다.
+ */
+export function bulkCandidates(
+  tasks: readonly Task[],
+  crewId: string,
+  desk: Desk | null | undefined,
+): Task[] {
+  return splitInbox(tasks, crewId, desk).folded;
 }
 
 export type RecommendedPlan = {
