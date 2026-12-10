@@ -139,6 +139,10 @@ Starship은 화면만 맡는다. 할 일·교신·승무원·계기판 데이터
 - 한 번 받은 뒤 본부가 잠깐 실패하면(5xx·시간 초과·형식 오류) Starship 서버는 마지막으로 받은 값에 `stale: true`(선택 필드)와 실패 까닭(`note`)을 붙여 준다. `at`은 그대로라 화면은 칸을 숨기지 않고 "n분 전 값"으로 흐리게 보인다. 404는 "끝점 없음"이라 기억한 값을 쓰지 않는다.
 - Starship의 `GET /api/v1/usage/limits`는 이 응답에 `ok`(본부 값을 받았나)와 `source`(`demo`·`remote`)를 더해 준다(`UsageLimitsResponse`). Starship은 계정 토큰을 다루지 않는다. 값을 구하는 일은 본부가 맡는다.
 
+### `GET {base}/v1/perf` → 맥 성능
+
+이 맥의 지금 부하(지난 1분 기록), 24시간·7일 요약, 성능 리포트 목록(2026-12-10). 비서는 60초 동안 같은 답을 준다. 모양·검사 규칙·화면은 [perf.md](perf.md), 스키마 원본은 [`src/protocol/perf.ts`](../src/protocol/perf.ts). 겉(`at`, `reports` 배열)만 엄격하고 `now`·요약·항목은 틀린 것만 뺀다. 404면 Starship `GET /api/v1/perf`가 `status: "none"`을 준다.
+
 ### 프로토콜 밖 비서 끝점
 
 아래 둘은 `{base}/v1` 아래가 아니라 비서 서버 뿌리(`STARSHIP_SERVER_URL`의 origin)의 `/api/` 아래에 있다. 비서 자신의 기록이라 프로토콜 판(`starship/1`)과 따로 바뀐다. 404면 Starship은 "아직 없음"(`status: "none"`)으로 보인다.
