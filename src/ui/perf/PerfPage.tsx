@@ -314,6 +314,12 @@ function Bar({
  * 시간마다 최소~최대를 세로 막대로, 평균을 흰 가로선으로 긋는다. 세로축은 0~100 고정이다(축이 움직이면 높낮이를 못 잰다).
  * macOS는 경고·위험 기준 %를 공개하지 않아 기준선을 긋지 않는다. 막대에 마우스를 올리면 그 시간 최소·최대·평균.
  */
+/** 압력 막대 색: 그 시간 가장 나빴던 macOS 단계가 경고면 노랑, 위험이면 빨강, 그 밖(정상·없음)은 보라 */
+function barColor(worst: string | undefined): string {
+  const lv = pressureLevel(worst);
+  return lv === "warn" || lv === "bad" ? COLOR[lv] : "#a58cff";
+}
+
 function PressureChart({
   mp,
   nowPct,
@@ -408,8 +414,8 @@ function PressureChart({
                   width={bw}
                   height={height}
                   rx={Math.min(1.5, bw / 2)}
-                  fill="#a58cff"
-                  opacity={0.75}
+                  fill={barColor(s.h.worst)}
+                  opacity={0.85}
                 />
                 <line
                   x1={x}
@@ -430,7 +436,10 @@ function PressureChart({
         <span>지금</span>
       </span>
       <span className="text-[11.5px] text-white/50">
-        높을수록 빠듯해요 · 막대는 시간마다 최소~최대, 흰 선은 평균
+        높을수록 빠듯해요 · 막대는 시간마다 최소~최대, 흰 선은 평균 ·{" "}
+        <span style={{ color: COLOR.warn }}>노랑</span>·
+        <span style={{ color: COLOR.bad }}>빨강</span>은 그 시간에 macOS
+        경고·위험이 있었음
       </span>
     </div>
   );

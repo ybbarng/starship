@@ -5,7 +5,13 @@ const demoFile = (name: string) => `${process.cwd()}/public/demo-files/${name}`;
 
 /** 지난 3일 시간별 메모리 압력: 낮엔 높고 밤엔 낮게 지어낸다 */
 function demoPressure(now: number) {
-  const hourly: { hour: string; min: number; max: number; avg: number }[] = [];
+  const hourly: {
+    hour: string;
+    min: number;
+    max: number;
+    avg: number;
+    worst: string;
+  }[] = [];
   for (let i = 71; i >= 0; i--) {
     const t = now - i * 3_600_000;
     const hourKst = (Math.floor(t / 3_600_000) + 9) % 24;
@@ -18,6 +24,7 @@ function demoPressure(now: number) {
       min,
       max,
       avg: Math.round((min + max) / 2),
+      worst: max >= 46 ? "경고" : "정상",
     });
   }
   const span = (h: typeof hourly) => ({

@@ -124,6 +124,19 @@ describe("글 만들기", () => {
     ).toBe("12-10 8시 · 최소 30% · 최대 41% · 평균 36%");
   });
 
+  it("그 시간에 macOS 경고·위험이 있었으면 막대 글 끝에 적고, 정상이면 붙이지 않는다", () => {
+    const h = { hour: "2026-12-10T18", min: 36, max: 56, avg: 47.2 };
+    expect(pressureHourText({ ...h, worst: "경고" })).toBe(
+      "12-10 18시 · 최소 36% · 최대 56% · 평균 47% · macOS 경고 있었음",
+    );
+    expect(pressureHourText({ ...h, worst: "위험" })).toMatch(
+      / · macOS 위험 있었음$/,
+    );
+    expect(pressureHourText({ ...h, worst: "정상" })).toBe(
+      "12-10 18시 · 최소 36% · 최대 56% · 평균 47%",
+    );
+  });
+
   it("지난 1분 송수신 바이트를 KB·MB로 적는다", () => {
     expect(bytesLabel(641_979)).toBe("627KB");
     expect(bytesLabel(1_208_785)).toBe("1.2MB");

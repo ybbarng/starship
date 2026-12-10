@@ -101,10 +101,17 @@ export function pressureSlots(
   return slots;
 }
 
-/** 막대에 마우스를 올리면 보이는 글: "12-10 18시 · 최소 30% · 최대 41% · 평균 36%" */
+/**
+ * 막대에 마우스를 올리면 보이는 글: "12-10 18시 · 최소 30% · 최대 41% · 평균 36%".
+ * 그 시간에 macOS 경고·위험이 있었으면 끝에 적는다(막대 색만으로 구분하지 않게).
+ */
 export function pressureHourText(h: PressureHour): string {
   const [date = "", hh = ""] = h.hour.split("T");
-  return `${date.slice(5)} ${Number(hh)}시 · 최소 ${Math.round(h.min)}% · 최대 ${Math.round(h.max)}% · 평균 ${Math.round(h.avg)}%`;
+  const base = `${date.slice(5)} ${Number(hh)}시 · 최소 ${Math.round(h.min)}% · 최대 ${Math.round(h.max)}% · 평균 ${Math.round(h.avg)}%`;
+  const lv = pressureLevel(h.worst);
+  return lv === "warn" || lv === "bad"
+    ? `${base} · macOS ${h.worst} 있었음`
+    : base;
 }
 
 export function diskLevel(gb: number): Level {

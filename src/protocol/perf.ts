@@ -106,6 +106,8 @@ export const PressureHour = z
     min: Pct,
     max: Pct,
     avg: Pct,
+    /** 그 시간 1분 기록 중 가장 나빴던 macOS 단계(정상·경고·위험). 옛 시간엔 없다. 모르는 글자도 받는다 */
+    worst: opt(z.string().max(20)),
   })
   .refine((h) => h.min <= h.avg && h.avg <= h.max, "min ≤ avg ≤ max가 아님");
 export type PressureHour = z.infer<typeof PressureHour>;
