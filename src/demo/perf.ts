@@ -31,6 +31,7 @@ export function demoPerf(now: number): unknown {
         { n: "WindowServer", cpu: 21.7 },
       ],
       mem: { freeMb: 812, compressedMb: 5120, swapMb: 2600 },
+      memUse: { usedGb: 21.4, totalGb: 32, pressure: "정상" },
       diskFreeGb: 74,
       net: { rxBytes: 1_840_000, txBytes: 420_000 },
     },

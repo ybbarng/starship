@@ -46,6 +46,32 @@ export function swapLevel(mb: number): Level {
   return mb >= SWAP_BAD_MB ? "bad" : mb >= SWAP_WARN_MB ? "warn" : "ok";
 }
 
+/**
+ * 메모리 등급은 macOS 메모리 압력 단계로 매긴다: 정상·경고·위험. 모르는 글자면 없다.
+ * 스왑 크기는 늘면 잘 줄지 않아 지금 빠듯한지 알려 주지 못해서다(2026-12-10 사용자 결정).
+ */
+export function pressureLevel(p: string | undefined): Level | undefined {
+  return p === "정상"
+    ? "ok"
+    : p === "경고"
+      ? "warn"
+      : p === "위험"
+        ? "bad"
+        : undefined;
+}
+
+/** 메모리 등급: 압력 단계가 있으면 그것, 없으면(옛 기록) 스왑 크기 기준 */
+export function memLevel(now: PerfNow): Level | undefined {
+  const p = pressureLevel(now.memUse?.pressure);
+  if (p) return p;
+  return now.mem?.swapMb !== undefined ? swapLevel(now.mem.swapMb) : undefined;
+}
+
+/** "36GB 중 28.9GB 사용" */
+export function memUseText(usedGb: number, totalGb: number): string {
+  return `${gbText(totalGb)} 중 ${usedGb.toFixed(1)}GB 사용`;
+}
+
 export function diskLevel(gb: number): Level {
   return gb < DISK_BAD_GB ? "bad" : gb < DISK_WARN_GB ? "warn" : "ok";
 }
@@ -105,7 +131,10 @@ export function headline(now: PerfNow | undefined): Headline {
   const pct = corePct(now.cpuTotal, now.cores);
   if (pct !== undefined)
     parts.push({ level: cpuLevel(pct), why: `CPU 맥 전체의 ${pct}%` });
-  if (now.mem?.swapMb !== undefined)
+  const pressure = pressureLevel(now.memUse?.pressure);
+  if (pressure)
+    parts.push({ level: pressure, why: `메모리 압력 ${now.memUse?.pressure}` });
+  else if (now.mem?.swapMb !== undefined)
     parts.push({
       level: swapLevel(now.mem.swapMb),
       why: `스왑 ${gbLabel(now.mem.swapMb)}`,

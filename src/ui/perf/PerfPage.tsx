@@ -21,6 +21,9 @@ import {
   headline,
   LEVEL_LABEL,
   type Level,
+  memLevel,
+  memUseText,
+  pressureLevel,
   type SummaryRow,
   summaryRows,
   swapLevel,
@@ -360,6 +363,16 @@ function NowGrid({ n, perf }: { n: PerfNow; perf: Perf }) {
   // 메모리 막대 끝: 지금 값과 하루 최대 중 큰 쪽(하루 중 어디쯤인지 보이게)
   const compTop = Math.max((compMb ?? 0) / 1024, day?.compMaxGb ?? 0);
   const swapTop = Math.max((swapMb ?? 0) / 1024, day?.swapMaxGb ?? 0, 8);
+  // 쓰는 양(memUse)이 있으면 "몇 GB 중 몇 GB"와 압력 단계로 보인다. 옛 기록엔 없어 압축·스왑 카드로 돌아간다
+  const use = n.memUse;
+  const useLevel = pressureLevel(use?.pressure);
+  const fallbackLevel = memLevel(n);
+  // 압력이 정상이면 등급 글자를 달지 않는다(경고·위험만)
+  const cardMemLevel = use
+    ? useLevel === "ok"
+      ? undefined
+      : useLevel
+    : fallbackLevel;
   const net = n.net;
   const netTop = net ? Math.max(net.rxBytes, net.txBytes, 1) : 1;
   return (
@@ -402,10 +415,40 @@ function NowGrid({ n, perf }: { n: PerfNow; perf: Perf }) {
       <Card
         title="메모리"
         attr="mem"
-        level={swapMb !== undefined && !n.stale ? swapLevel(swapMb) : undefined}
+        level={n.stale ? undefined : cardMemLevel}
         dim={n.stale}
       >
-        {n.mem ? (
+        {use ? (
+          <div className="flex flex-col gap-2.5 text-[12.5px]">
+            <div className="flex flex-col gap-1">
+              <span className="text-[15px] font-semibold tabular-nums text-white/90">
+                {memUseText(use.usedGb, use.totalGb)}
+              </span>
+              <Bar
+                ratio={Math.min(1, use.usedGb / use.totalGb)}
+                color={COLOR[useLevel ?? "ok"]}
+                label={memUseText(use.usedGb, use.totalGb)}
+              />
+              <span className="text-[11.5px] text-white/50">
+                캐시는 빼고 앱이 실제로 쓰는 양이에요
+              </span>
+            </div>
+            {swapMb !== undefined && (
+              <p className="flex items-baseline justify-between">
+                <span className="text-white/70">스왑</span>
+                <span className="tabular-nums">
+                  지금 <b className="font-semibold">{gbLabel(swapMb)}</b>
+                  {day?.swapMaxGb !== undefined && (
+                    <span className="text-white/60">
+                      {" "}
+                      · 24시간 최대 {gbText(day.swapMaxGb)}
+                    </span>
+                  )}
+                </span>
+              </p>
+            )}
+          </div>
+        ) : n.mem ? (
           <div className="flex flex-col gap-2.5 text-[12.5px]">
             {compMb !== undefined && (
               <Meter

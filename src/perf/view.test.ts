@@ -10,6 +10,9 @@ import {
   diskText,
   gbLabel,
   headline,
+  memLevel,
+  memUseText,
+  pressureLevel,
   summaryRows,
   swapLevel,
 } from "./view";
@@ -62,6 +65,24 @@ describe("상태 기준", () => {
     ]);
   });
 
+  it("메모리 압력은 정상·경고·위험을 괜찮음·주의·무거움으로, 모르는 글자는 없음으로 본다", () => {
+    expect(
+      ["정상", "경고", "위험", "높음", undefined].map(pressureLevel),
+    ).toEqual(["ok", "warn", "bad", undefined, undefined]);
+  });
+
+  it("메모리 등급은 압력이 없는 옛 기록이면 스왑 크기로 매긴다", () => {
+    expect(memLevel(now({ mem: { swapMb: 5438 } }))).toBe("warn");
+    expect(
+      memLevel(
+        now({
+          mem: { swapMb: 5438 },
+          memUse: { usedGb: 28.9, totalGb: 36, pressure: "정상" },
+        }),
+      ),
+    ).toBe("ok");
+  });
+
   it("디스크 여유는 30GB 밑이면 주의, 10GB 밑이면 무거움", () => {
     expect([30, 29.9, 10, 9.9].map(diskLevel)).toEqual([
       "ok",
@@ -82,6 +103,11 @@ describe("글 만들기", () => {
     expect(diskText(0)).toBe("1GB 미만");
     expect(diskText(6)).toBe("6.0GB");
     expect(diskText(52)).toBe("52GB");
+  });
+
+  it("쓰는 메모리를 전체 몇 GB 중 몇 GB로 적는다", () => {
+    expect(memUseText(28.94, 36)).toBe("36GB 중 28.9GB 사용");
+    expect(memUseText(6.2, 8)).toBe("8.0GB 중 6.2GB 사용");
   });
 
   it("지난 1분 송수신 바이트를 KB·MB로 적는다", () => {
@@ -126,6 +152,31 @@ describe("headline", () => {
       "디스크 5.0GB 남음",
       "CPU 맥 전체의 70%",
     ]);
+  });
+
+  it("메모리 압력 단계가 있으면 스왑 크기 대신 압력으로 매긴다", () => {
+    const h = headline(
+      now({
+        mem: { swapMb: 9000 },
+        memUse: { usedGb: 30.2, totalGb: 36, pressure: "경고" },
+      }),
+    );
+    expect(h).toEqual({
+      level: "warn",
+      text: "조금 바빠요",
+      reasons: ["메모리 압력 경고"],
+    });
+  });
+
+  it("압력이 정상이면 스왑이 커도 메모리 까닭을 붙이지 않는다", () => {
+    const h = headline(
+      now({
+        mem: { swapMb: 5438 },
+        memUse: { usedGb: 28.9, totalGb: 36, pressure: "정상" },
+      }),
+    );
+    expect(h.level).toBe("ok");
+    expect(h.reasons).toEqual([]);
   });
 
   it("멈춘 값이면 숫자로 판단하지 않고 멈췄다고만 한다", () => {

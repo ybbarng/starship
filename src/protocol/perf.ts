@@ -45,6 +45,18 @@ const PerfNowShape = z.object({
       swapMb: OptNum,
     }),
   ),
+  /**
+   * 캐시를 뺀 쓰는 메모리(앱 메모리+고정+압축, 활동 모니터 "사용된 메모리"와 같은 식)와 macOS 메모리 압력 단계.
+   * 압력은 "정상"·"경고"·"위험"이 오지만 모르는 글자여도 지금 값 전체를 버리지 않게 문자열로 받는다.
+   * 옛 기록엔 없다. 모양이 틀리면 이것만 빼고 나머지 지금 값은 살린다.
+   */
+  memUse: opt(
+    z.object({
+      usedGb: Num,
+      totalGb: z.number().finite().positive(),
+      pressure: opt(z.string().max(20)),
+    }),
+  ).catch(undefined),
   diskFreeGb: OptNum,
   /** 지난 1분 동안 받고 보낸 바이트 */
   net: opt(z.object({ rxBytes: Num, txBytes: Num })),

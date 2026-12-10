@@ -28,6 +28,7 @@ function full() {
       ],
       top: [{ n: "node", cpu: 197.8 }],
       mem: { freeMb: 443, compressedMb: 7082, swapMb: 4507 },
+      memUse: { usedGb: 28.9, totalGb: 36, pressure: "정상" } as unknown,
       diskFreeGb: 53,
       net: { rxBytes: 641_979, txBytes: 1_208_785 },
     },
@@ -60,6 +61,11 @@ describe("parsePerf", () => {
       compressedMb: 7082,
       swapMb: 4507,
     });
+    expect(r.perf.now?.memUse).toEqual({
+      usedGb: 28.9,
+      totalGb: 36,
+      pressure: "정상",
+    });
     expect(r.perf.last24h?.cpuMax).toBe(1112.8);
     expect(r.perf.last7d).toEqual({ hours: 168, cpuAvg: 254, drops: 1 });
     expect(r.perf.reports.map((p) => p.id)).toEqual(["system-report"]);
@@ -83,6 +89,14 @@ describe("parsePerf", () => {
       apps: [],
       top: [],
     });
+  });
+
+  it("쓰는 메모리 칸 모양이 틀리면 그 칸만 빼고 나머지 지금 값은 남긴다", () => {
+    const body = full();
+    body.now.memUse = { usedGb: "28.9", totalGb: 0 };
+    const r = parsePerf(body);
+    expect(r.ok && r.perf.now?.memUse).toBeUndefined();
+    expect(r.ok && r.perf.now?.cpuTotal).toBe(442.2);
   });
 
   it("본부의 stale이 참이면 그대로 멈춘 값으로 둔다", () => {
