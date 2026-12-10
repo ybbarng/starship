@@ -7,8 +7,10 @@ import {
   inboxOrder,
   LOOSE_KEY,
   lastReplies,
+  PILE_KEY,
   pickGroup,
   pickReview,
+  pileGroup,
   REVIEW_LATE_MS,
   REVIEW_PREFIX,
   repick,
@@ -197,6 +199,138 @@ describe("답해 둔 것: 결재는 아니지만 목차에 둔다", () => {
     ]);
     expect(groups[1]?.tasks).toEqual([]);
     expect(groups[1]?.answers).toBe(1);
+  });
+});
+
+describe("급한 일만 센다: 본부의 urgent(2026-12-10)", () => {
+  const crewById = new Map(["web-shop", "billing"].map((id) => [id, crew(id)]));
+  // 본부가 보내는 모양: 세션을 막은 책상 카드·사람의 부름은 급함, 막지 않는 책상 카드·경보는 급하지 않음
+  const tasks = [
+    task("block", "web-shop", 1, { urgent: true }),
+    task("pick-color", "web-shop", 5, { urgent: false, kind: "review" }),
+    task("ask", "billing", 2, { urgent: false }),
+    task("ping", undefined, 3, {
+      urgent: true,
+      kind: "mention",
+      source: { kind: "chat", service: "Slack" },
+    }),
+    task("ci-red", undefined, 4, { urgent: false, kind: "alert" }),
+    task("done", "billing", 0.5, { urgent: false, kind: "reply" }),
+  ];
+
+  it("decisionCount는 urgent가 참인 할 일만 센다", () => {
+    expect(decisionCount(tasks)).toBe(2);
+  });
+
+  it("urgent가 없는 할 일(옛 본부·데모)은 급한 것으로 센다", () => {
+    expect(
+      decisionCount([
+        task("a", "web-shop", 1),
+        task("b", "web-shop", 1, { urgent: false }),
+        task("c", undefined, 1),
+      ]),
+    ).toBe(2);
+  });
+
+  it("decisionsByCrew도 급한 것만: 급한 일이 없는 승무원은 빠진다", () => {
+    expect(
+      [...decisionsByCrew(tasks)].map(([id, l]) => [id, l.map((t) => t.id)]),
+    ).toEqual([["web-shop", ["desk:web-shop:block"]]]);
+  });
+
+  it("승무원 묶음에는 급한 것만, 급하지 않은 것만 있는 승무원은 묶음이 없다", () => {
+    const groups = inboxGroups(tasks, crewById, NOW);
+    expect(groups.map((g) => [g.key, g.tasks.map((t) => t.id)])).toEqual([
+      ["web-shop", ["desk:web-shop:block"]],
+      [LOOSE_KEY, ["ping"]],
+    ]);
+  });
+
+  it("목차 머리 결재 수(묶음 할 일 합)는 decisionCount와 같다", () => {
+    const groups = inboxGroups(tasks, crewById, NOW);
+    expect(groups.reduce((n, g) => n + g.tasks.length, 0)).toBe(
+      decisionCount(tasks),
+    );
+  });
+
+  it("코드 리뷰 칸에도 급한 리뷰만 들어 결재 수 안에 있다", () => {
+    const review = task("pr-1", "web-shop", 2, {
+      urgent: true,
+      source: { kind: "review", service: "GitHub" },
+    });
+    const lane = reviewLane(
+      [
+        ...tasks.map((t) =>
+          t.id === "desk:web-shop:pick-color"
+            ? { ...t, source: { kind: "review" as const } }
+            : t,
+        ),
+        review,
+      ],
+      NOW,
+    );
+    expect(lane.tasks.map((t) => t.id)).toEqual(["desk:web-shop:pr-1"]);
+  });
+});
+
+describe("pileGroup: 쌓인 결정 묶음", () => {
+  const crewById = new Map(["web-shop", "billing"].map((id) => [id, crew(id)]));
+
+  it("급하지 않은 것만 모으고 소식(reply)은 넣지 않는다", () => {
+    const pile = pileGroup(
+      [
+        task("block", "web-shop", 1, { urgent: true }),
+        task("pick", "web-shop", 5, { urgent: false }),
+        task("done", "web-shop", 0.5, { urgent: false, kind: "reply" }),
+      ],
+      crewById,
+      NOW,
+    );
+    expect(pile?.key).toBe(PILE_KEY);
+    expect(pile?.tasks.map((t) => t.id)).toEqual(["desk:web-shop:pick"]);
+    expect(pile?.oldest).toBe(NOW - 5 * H);
+  });
+
+  it("안은 승무원별로 나누고 오래 기다린 승무원부터, 승무원 없는 일은 맨 뒤", () => {
+    const pile = pileGroup(
+      [
+        task("ci-red", undefined, 9, { urgent: false, kind: "alert" }),
+        task("a", "web-shop", 1, { urgent: false }),
+        task("b", "billing", 3, { urgent: false }),
+        task("c", "web-shop", 2, { urgent: false }),
+      ],
+      crewById,
+      NOW,
+    );
+    expect(
+      pile?.sections?.map((g) => [g.key, g.tasks.map((t) => t.id)]),
+    ).toEqual([
+      ["billing", ["desk:billing:b"]],
+      ["web-shop", ["desk:web-shop:a", "desk:web-shop:c"]],
+      [LOOSE_KEY, ["ci-red"]],
+    ]);
+    expect(pile?.sections?.[0]?.crew?.name).toBe("billing");
+  });
+
+  it("이틀 넘게 쌓인 것 수를 센다", () => {
+    const pile = pileGroup(
+      [
+        task("old", "web-shop", 49, { urgent: false }),
+        task("new", "billing", 1, { urgent: false }),
+      ],
+      crewById,
+      NOW,
+    );
+    expect(pile?.stale).toBe(1);
+  });
+
+  it("urgent가 없는 옛 데이터나 급한 것뿐이면 묶음이 없다", () => {
+    expect(pileGroup([task("a", "web-shop", 1)], crewById, NOW)).toBe(
+      undefined,
+    );
+    expect(
+      pileGroup([task("a", "web-shop", 1, { urgent: true })], crewById, NOW),
+    ).toBe(undefined);
   });
 });
 

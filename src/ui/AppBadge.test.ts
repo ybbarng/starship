@@ -20,62 +20,59 @@ function task(id: string, over: Partial<Task> = {}): Task {
   };
 }
 
-describe("waitingTotal: Dock 배지 숫자 = 결재 수 + 답해 둔 것", () => {
-  it("책상 기다림은 desk: 할 일로 한 번만 센다(desk.waiting을 또 더하지 않는다)", () => {
+describe("waitingTotal: Dock 배지 숫자 = 결재 수(급한 할 일)", () => {
+  it("책상 기다림은 desk: 할 일로 한 번만 센다", () => {
     expect(
-      waitingTotal(
-        [task("desk:web-shop:w1"), task("desk:web-shop:w2")],
-        [{ desk: { waiting: 2, doing: 1 } }],
-      ),
+      waitingTotal([task("desk:web-shop:w1"), task("desk:web-shop:w2")]),
     ).toBe(2);
   });
 
   it("책상 밖 할 일(감시·승무원 없는 일)도 결재로 센다", () => {
     expect(
-      waitingTotal(
-        [
-          task("desk:web-shop:w1"),
-          task("ci-red", {
-            source: { kind: "monitor", service: "ci" },
-            crewId: undefined,
-            actions: ["focus", "dismiss"],
-          }),
-        ],
-        [{ desk: { waiting: 1, doing: 0 } }],
-      ),
+      waitingTotal([
+        task("desk:web-shop:w1"),
+        task("ci-red", {
+          source: { kind: "monitor", service: "ci" },
+          crewId: undefined,
+          actions: ["focus", "dismiss"],
+        }),
+      ]),
     ).toBe(2);
   });
 
   it("마지막 답변(reply)은 소식이라 세지 않는다", () => {
     expect(
-      waitingTotal(
-        [
-          task("0b6f1-7c8f-4d89-9a3e-3d524ba13f0c", {
-            kind: "reply",
-            actions: ["focus", "answer", "snooze", "dismiss"],
-          }),
-          task("desk:web-shop:w1"),
-        ],
-        [{ desk: { waiting: 1, doing: 0 } }],
-      ),
+      waitingTotal([
+        task("0b6f1-7c8f-4d89-9a3e-3d524ba13f0c", {
+          kind: "reply",
+          actions: ["focus", "answer", "snooze", "dismiss"],
+        }),
+        task("desk:web-shop:w1"),
+      ]),
     ).toBe(1);
   });
 
-  it("답해 둔 것(desk.answers)은 승무원마다 더한다", () => {
+  it("본부가 급하지 않다고 한 할 일(urgent: false)은 세지 않는다", () => {
     expect(
-      waitingTotal(
-        [task("desk:web-shop:w1")],
-        [
-          { desk: { waiting: 1, doing: 0, answers: 2 } },
-          { desk: { waiting: 0, doing: 0, answers: 1 } },
-          {},
-        ],
-      ),
-    ).toBe(4);
+      waitingTotal([
+        task("desk:web-shop:w1", { urgent: true }),
+        task("desk:web-shop:w2", { urgent: false }),
+        task("desk:web-shop:w3", { urgent: false }),
+      ]),
+    ).toBe(1);
+  });
+
+  it("urgent가 없는 할 일(옛 본부)은 급한 것으로 센다", () => {
+    expect(
+      waitingTotal([
+        task("desk:web-shop:w1"),
+        task("desk:web-shop:w2", { urgent: false }),
+      ]),
+    ).toBe(1);
   });
 
   it("아무것도 없으면 0", () => {
-    expect(waitingTotal([], [])).toBe(0);
+    expect(waitingTotal([])).toBe(0);
   });
 });
 

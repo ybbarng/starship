@@ -22,7 +22,7 @@ import { InboxIndex, InboxSheet } from "./Inbox";
 import {
   inboxGroups,
   inboxOrder,
-  isNews,
+  isDecision,
   lastReplies,
   pickGroup,
   pickReview,
@@ -145,7 +145,7 @@ export function Annunciators({
         lamp={w.pile}
         label={w.pile === "off" ? "내 차례" : "일이 쌓임 · 내 차례"}
         value={String(tasks.length)}
-        hint={`내 차례 = 나를 기다리는 할 일(세션 질문·리뷰·멘션 등)의 수.\n${PILE_WARN}개 이상이면 켜져요. 누르면 전체 할 일`}
+        hint={`내 차례 = 나를 막는 급한 할 일(세션이 멈춘 질문·허락, 세션을 멈춘 책상 카드, 사람의 부름, 리뷰 요청, 오늘 할 일)의 수. 쌓인 결정은 세지 않아요.\n${PILE_WARN}개 이상이면 켜져요. 누르면 전체 할 일`}
         onClick={() => onList("all")}
       />
       <Tile
@@ -578,7 +578,7 @@ export const Dashboard = memo(function Dashboard({
   const rows = useMemo(() => nestTeams(groups, crewById), [groups, crewById]);
   const ordered = useMemo(() => rowGroups(rows), [rows]);
   const replies = useMemo(() => lastReplies(tasks), [tasks]);
-  const decisions = useMemo(() => tasks.filter((t) => !isNews(t)), [tasks]);
+  const decisions = useMemo(() => tasks.filter(isDecision), [tasks]);
   const reviews = useMemo(() => reviewLane(tasks, now), [tasks, now]);
   const order = useMemo(() => inboxOrder(reviews, ordered), [reviews, ordered]);
   // 고른 묶음이 사라지면(다 처리하면) 지난 순서에서 이웃을 고른다(inboxGroups.ts repick).

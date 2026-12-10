@@ -39,7 +39,7 @@ import styles from "./cockpit.module.css";
 import { GazeLayer } from "./Gaze";
 import { GlassFrame, type GlassShape } from "./Glass";
 import { inboxKey, runInboxKey } from "./inboxFocus";
-import { isNews } from "./inboxGroups";
+import { isDecision, isNews, isPiled } from "./inboxGroups";
 import { GaugeList, TaskList } from "./Lists";
 import { Dashboard, type ListKind } from "./Panel";
 import {
@@ -118,9 +118,9 @@ export function CockpitGaze() {
   );
   const hail = useHailScreen(hails);
   const currentHail = hails.find((x) => x.id === hail.openId);
-  // 경고등은 결재만 센다(마지막 답변은 소식, inboxGroups.ts isNews)
+  // 경고등은 결재(급한 할 일)만 센다. 마지막 답변(소식)과 쌓인 결정은 뺀다(inboxGroups.ts isDecision)
   const decisions = useMemo(
-    () => bridge.tasks.filter((t) => !isNews(t)),
+    () => bridge.tasks.filter(isDecision),
     [bridge.tasks],
   );
   const warnings = useWarnings(decisions, bridge.gauges, hails, now);
@@ -241,7 +241,8 @@ export function CockpitGaze() {
   // 전체 목록도 경고등·목차처럼 결재만 센다. 마지막 답변(소식)은 수만 제목에 따로 적는다(화면마다 건수가 달랐다)
   const listTasks =
     modal?.type === "list" && modal.kind === "late" ? warnings.old : decisions;
-  const newsCount = bridge.tasks.length - decisions.length;
+  const newsCount = bridge.tasks.filter(isNews).length;
+  const pileCount = bridge.tasks.filter(isPiled).length;
 
   const inCockpit = stage === 0 && !gaze;
 
@@ -444,7 +445,7 @@ export function CockpitGaze() {
         title={
           modal?.type === "list" && modal.kind === "late"
             ? `1시간 넘게 기다린 일 ${warnings.old.length}`
-            : `내 차례 ${decisions.length}${newsCount ? ` · 마지막 답변 ${newsCount}` : ""}`
+            : `내 차례 ${decisions.length}${pileCount ? ` · 쌓인 결정 ${pileCount}` : ""}${newsCount ? ` · 마지막 답변 ${newsCount}` : ""}`
         }
         width={760}
       >

@@ -2,23 +2,18 @@
 
 // 앱으로 설치한 선실의 Dock 아이콘에 "나를 기다리는 것" 수를 띄운다(Badging API).
 // 설치한 앱(PWA)으로 열렸을 때만 건다(isInstalledApp). Chrome 탭은 원래 무시하지만, Electron 앱의 내장 탭은 앱 전체 아이콘에 붙인다.
-// 숫자 = 결재 + 읽지 않은 답해 둔 것. 선실 "할 일" 배지(crewTaskCount)와 같은 정의를 모든 승무원에 더한 것이다(docs/crew-views.md "건수").
-// 결재는 조종석 결재함 "결재 n"과 같은 decisionCount(5초 스냅숏의 소식 뺀 할 일), 답은 승무원별 desk.answers(본부가 읽음을 받으면 뺀다).
-// 책상 기다림은 `desk:` Task로 이미 결재에 들어 있어 desk.waiting은 따로 더하지 않는다(미룬 것·Task가 아직 없는 것은 결재가 아니다). 설계: docs/files.md.
+// 숫자 = 결재 수. 조종석 결재함 "결재 n"·경고등 "내 차례"와 같은 decisionCount(5초 스냅숏의 급한 할 일)다(docs/crew-views.md "건수").
+// 급하지 않은 할 일(urgent: false, 쌓인 결정)과 마지막 답변은 세지 않는다(2026-12-10 사용자 결정: 알림이 많아 다 안 보게 됐다).
+// 답해 둔 것(desk.answers)도 더하지 않는다. 사용자가 이미 답한 것이라서다(2026-12-10, 전에는 더했다).
+// 책상 기다림은 `desk:` Task로 이미 결재에 들어 있어 desk.waiting은 따로 더하지 않는다. 설계: docs/files.md.
 import { useEffect } from "react";
 import { useSnapshot } from "@/data/hooks";
-import type { Crew, Task } from "@/protocol/v1";
+import type { Task } from "@/protocol/v1";
 import { decisionCount } from "@/protos/cockpit/inboxGroups";
 
-/** Dock 배지 숫자: 결재 수 + 답해 둔 것 수 */
-export function waitingTotal(
-  tasks: readonly Task[],
-  crew: readonly Pick<Crew, "desk">[],
-): number {
-  return (
-    decisionCount(tasks) +
-    crew.reduce((sum, c) => sum + (c.desk?.answers ?? 0), 0)
-  );
+/** Dock 배지 숫자: 결재 수(급한 할 일) */
+export function waitingTotal(tasks: readonly Task[]): number {
+  return decisionCount(tasks);
 }
 
 /**
@@ -41,7 +36,7 @@ type BadgeNavigator = Navigator & {
 export function AppBadge() {
   const { data } = useSnapshot();
   // 아직 못 받았거나 서버에 못 닿으면 마지막 숫자를 그대로 둔다.
-  const total = data ? waitingTotal(data.tasks, data.crew) : null;
+  const total = data ? waitingTotal(data.tasks) : null;
 
   useEffect(() => {
     if (total === null) return;

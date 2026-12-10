@@ -20,6 +20,8 @@ export type InboxGroup = {
   stale: number;
   /** 책상에 답해 둔 것(안 읽은 답) 수. 결재는 아니지만 놓치지 않게 목차에 둔다 */
   answers: number;
+  /** "쌓인 결정" 묶음(PILE_KEY)만: 그 안을 승무원별로 나눈 것 */
+  sections?: InboxGroup[];
 };
 
 /**
@@ -32,21 +34,38 @@ export function isNews(t: Task): boolean {
 }
 
 /**
- * 결재 수: 소식(isNews)을 뺀 할 일 수. 결재를 세는 곳은 모두 이것(승무원별은 decisionsByCrew)으로 센다:
- * 조종석 결재함 "결재 n"·선내 함교·갑판 기다림은 결재만, 선실 "할 일" 배지·Dock 배지는 결재 + 읽지 않은 답해 둔 것
- * (docs/crew-views.md "건수"). 책상 기다림도 `desk:` Task로 들어 있으니 따로 더하지 않는다.
+ * 쌓인 결정: 본부가 급하지 않다고 표시한 할 일(urgent: false, 2026-12-10 사용자 결정).
+ * 세지 않고 결재함 "쌓인 결정" 묶음에 접어 둔다. 소식(reply)은 따로 다룬다.
+ */
+export function isPiled(t: Task): boolean {
+  return !isNews(t) && t.urgent === false;
+}
+
+/**
+ * 결재: 소식도 쌓인 결정도 아닌 할 일, 곧 급한 일. urgent가 없으면(옛 본부·데모) 급한 것으로 본다.
+ * 숫자를 세는 곳은 모두 이것으로 고른다(docs/crew-views.md "건수").
+ */
+export function isDecision(t: Task): boolean {
+  return !isNews(t) && t.urgent !== false;
+}
+
+/**
+ * 결재 수: 급한 할 일(isDecision) 수. 결재를 세는 곳은 모두 이것(승무원별은 decisionsByCrew)으로 센다:
+ * 조종석 결재함 "결재 n"·경고등 "내 차례"·선내 함교·갑판 기다림·Dock 배지는 결재만,
+ * 선실 "할 일" 배지는 결재 + 읽지 않은 답해 둔 것(docs/crew-views.md "건수").
+ * 책상 기다림도 `desk:` Task로 들어 있으니 따로 더하지 않는다.
  */
 export function decisionCount(tasks: readonly Task[]): number {
   let n = 0;
-  for (const t of tasks) if (!isNews(t)) n++;
+  for (const t of tasks) if (isDecision(t)) n++;
   return n;
 }
 
-/** 승무원별 결재(소식 뺀 할 일). 본부가 준 순서 그대로. 승무원 없는 일은 들지 않는다 */
+/** 승무원별 결재(급한 할 일). 본부가 준 순서 그대로. 승무원 없는 일은 들지 않는다 */
 export function decisionsByCrew(tasks: readonly Task[]): Map<string, Task[]> {
   const by = new Map<string, Task[]>();
   for (const t of tasks) {
-    if (isNews(t) || !t.crewId) continue;
+    if (!isDecision(t) || !t.crewId) continue;
     const list = by.get(t.crewId);
     if (list) list.push(t);
     else by.set(t.crewId, [t]);
@@ -65,19 +84,14 @@ export function lastReplies(tasks: readonly Task[]): Map<string, Task> {
   return by;
 }
 
-/**
- * 할 일을 승무원별로 묶는다. 소식(isNews)은 빼고 결재만. 묶음 순서: 가장 오래 기다린 일이 있는 승무원부터,
- * 그다음 답해 둔 것만 있는 승무원(crew.desk.answers), 승무원 없는 일은 맨 뒤.
- * 승무원 목록에 없는 crewId도 그 id로 묶는다(이름은 id로 보인다).
- */
-export function inboxGroups(
+/** 고른 할 일을 승무원별 묶음으로(답해 둔 것은 0). 순서는 만든 차례 그대로 */
+function byCrew(
   tasks: readonly Task[],
   crewById: ReadonlyMap<string, Crew>,
   now: number,
-): InboxGroup[] {
+): Map<string, InboxGroup> {
   const by = new Map<string, InboxGroup>();
   for (const t of tasks) {
-    if (isNews(t)) continue;
     const key = t.crewId ?? LOOSE_KEY;
     let g = by.get(key);
     if (!g) {
@@ -95,6 +109,28 @@ export function inboxGroups(
     g.oldest = Math.min(g.oldest, t.since);
     if (now - t.since > STALE_MS) g.stale++;
   }
+  return by;
+}
+
+/** 묶음 순서: 결재가 있는 승무원(오래 기다린 순) → 답해 둔 것만 있는 승무원 → 승무원 없는 일 */
+function sortGroups(groups: Iterable<InboxGroup>): InboxGroup[] {
+  const rank = (g: InboxGroup) =>
+    g.key === LOOSE_KEY ? 2 : g.tasks.length ? 0 : 1;
+  return [...groups].sort((a, b) => rank(a) - rank(b) || a.oldest - b.oldest);
+}
+
+/**
+ * 할 일을 승무원별로 묶는다. 결재(isDecision)만: 소식과 쌓인 결정은 뺀다(쌓인 결정은 pileGroup).
+ * 묶음 순서: 가장 오래 기다린 일이 있는 승무원부터,
+ * 그다음 답해 둔 것만 있는 승무원(crew.desk.answers), 승무원 없는 일은 맨 뒤.
+ * 승무원 목록에 없는 crewId도 그 id로 묶는다(이름은 id로 보인다).
+ */
+export function inboxGroups(
+  tasks: readonly Task[],
+  crewById: ReadonlyMap<string, Crew>,
+  now: number,
+): InboxGroup[] {
+  const by = byCrew(tasks.filter(isDecision), crewById, now);
   // 결재는 없고 답해 둔 것만 있는 승무원도 묶음으로(결재 묶음 뒤, 새 일 앞)
   for (const c of crewById.values()) {
     const n = c.desk?.answers ?? 0;
@@ -111,11 +147,35 @@ export function inboxGroups(
         answers: n,
       });
   }
-  const rank = (g: InboxGroup) =>
-    g.key === LOOSE_KEY ? 2 : g.tasks.length ? 0 : 1;
-  return [...by.values()].sort(
-    (a, b) => rank(a) - rank(b) || a.oldest - b.oldest,
-  );
+  return sortGroups(by.values());
+}
+
+/* ───────────── 쌓인 결정(2026-12-10 사용자 결정) ───────────── */
+
+/** 결재함 목차 맨 아래 "쌓인 결정" 묶음 열쇠 */
+export const PILE_KEY = "__pile__";
+
+/**
+ * "쌓인 결정" 묶음: 급하지 않은 할 일(isPiled)을 한 묶음으로. 숫자(결재 n·배지·경고등)에는 넣지 않는다.
+ * sections는 그 안을 승무원별로 나눈 것(inboxGroups와 같은 순서, 승무원 없는 일은 맨 뒤).
+ * 쌓인 것이 없으면 undefined.
+ */
+export function pileGroup(
+  tasks: readonly Task[],
+  crewById: ReadonlyMap<string, Crew>,
+  now: number,
+): InboxGroup | undefined {
+  const piled = tasks.filter(isPiled);
+  if (!piled.length) return undefined;
+  const sections = sortGroups(byCrew(piled, crewById, now).values());
+  return {
+    key: PILE_KEY,
+    tasks: piled,
+    oldest: Math.min(...piled.map((t) => t.since)),
+    stale: sections.reduce((n, g) => n + g.stale, 0),
+    answers: 0,
+    sections,
+  };
 }
 
 /** 고른 묶음이 사라졌으면(다 처리했으면) 첫 묶음으로 */
@@ -134,9 +194,12 @@ export const REVIEW_LATE_MS = 12 * 3600_000;
 /** 리뷰 칸에서 고른 서류 하나의 묶음 열쇠 앞머리. 뒤에 Task id가 붙는다 */
 export const REVIEW_PREFIX = "review:";
 
-/** 코드 리뷰 칸에 들어갈 결재: 출처가 코드 리뷰이고 소식이 아닌 것(승무원 상관없이) */
+/**
+ * 코드 리뷰 칸에 들어갈 결재: 출처가 코드 리뷰이고 결재(급한 것)인 것(승무원 상관없이).
+ * 급하지 않은 리뷰는 쌓인 결정에 있다. 리뷰 칸은 늘 "결재 n"의 일부라 숫자가 어긋나지 않는다.
+ */
 export function isCodeReview(t: Task): boolean {
-  return t.source.kind === "review" && !isNews(t);
+  return t.source.kind === "review" && isDecision(t);
 }
 
 export type ReviewLane = {

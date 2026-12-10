@@ -21,7 +21,8 @@ function fromDesk(t: Task): boolean {
 }
 
 /**
- * 할 일 판 배지: 이 승무원의 결재(decisionsByCrew, 조종석 결재함 "결재 n"과 같은 수) + 읽지 않은 답해 둔 것.
+ * 할 일 판 배지: 이 승무원의 결재(decisionsByCrew, 조종석 결재함 "결재 n"과 같은 수, 급한 것만) + 읽지 않은 답해 둔 것.
+ * 판 안에는 쌓인 결정(urgent: false)도 모두 보이지만 배지에는 세지 않는다(2026-12-10).
  * 책상 기다림은 `desk:` Task로 결재에 들어 있으니 desk.waiting을 따로 세지 않는다. 그래서 미룬 기다림·
  * 아직 Task가 오지 않은 기다림은 결재가 아니라 세지 않는다(2026-11-03, 전에는 desk.waiting.length를 세어
  * 조종석보다 많았다). 답해 둔 것은 읽음을 눌러 숨긴 것(read, src/data/sent.ts)은 빼고 센다.

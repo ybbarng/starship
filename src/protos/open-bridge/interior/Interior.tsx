@@ -11,7 +11,7 @@ import type { Crew } from "@/protocol/v1";
 import {
   decisionCount,
   decisionsByCrew,
-  isNews,
+  isDecision,
 } from "@/protos/cockpit/inboxGroups";
 import { BridgeDeck } from "./Bridge";
 import { useBerths } from "./berths";
@@ -101,10 +101,7 @@ export function Interior({
 
   // 조종석 결재함과 같은 정의: 내 차례 = 결재 수(소식 뺀 할 일), 교신 = 들어온 교신 수
   const mine = decisionCount(bridge.tasks);
-  const first = useMemo(
-    () => bridge.tasks.find((t) => !isNews(t)),
-    [bridge.tasks],
-  );
+  const first = useMemo(() => bridge.tasks.find(isDecision), [bridge.tasks]);
   // 선원을 누르면: 결재가 있으면 조종석 결재함의 그 묶음, 없으면 선실(현황판).
   // 한 선원의 결재·브리핑을 선내에서 따로 그리지 않는다(docs/crew-views.md, 2026-11-06)
   const router = useRouter();

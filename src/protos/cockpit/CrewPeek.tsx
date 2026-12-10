@@ -6,7 +6,7 @@ import { useAct } from "@/data/hooks";
 import type { Crew, Task } from "@/protocol/v1";
 import { ago } from "@/ui/kit";
 import styles from "./cockpit.module.css";
-import { isNews } from "./inboxGroups";
+import { isDecision } from "./inboxGroups";
 
 export function CrewPeek({
   crew,
@@ -21,7 +21,7 @@ export function CrewPeek({
   onInbox: () => void;
 }) {
   const act = useAct();
-  const waiting = tasks.filter((t) => !isNews(t)).length;
+  const waiting = tasks.filter(isDecision).length;
   const answers = crew.desk?.answers ?? 0;
   const doing = crew.desk?.doing;
   const brief = crew.brief;
