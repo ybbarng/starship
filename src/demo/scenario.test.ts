@@ -24,6 +24,18 @@ describe("데모 시나리오", () => {
     expect(["question", "permission"]).toContain(snap.tasks[0]?.kind);
   });
 
+  it("본부처럼 급한 일을 붙인다: 막는 책상 카드·세션 질문은 급하고, 막지 않는 책상 카드·경보·마지막 답변은 아니다", () => {
+    const snap = buildSnapshot(createDemoState(t0), "default", t0);
+    const urgent = new Map(snap.tasks.map((t) => [t.id, t.urgent]));
+    expect([
+      urgent.get("desk:web-shop:coupon-entry"),
+      urgent.get("t-orbit-q"),
+      urgent.get("desk:web-shop:checkout-motion"),
+      urgent.get("t-alert"),
+      urgent.get("t-lunar-reply"),
+    ]).toEqual([true, true, false, false, false]);
+  });
+
   it("empty는 할 일과 교신이 없다", () => {
     const snap = buildSnapshot(createDemoState(t0), "empty", t0);
     expect(snap.tasks).toHaveLength(0);

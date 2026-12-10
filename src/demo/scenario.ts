@@ -330,6 +330,14 @@ const RANK: Record<TaskKind, number> = {
   todo: 6,
 };
 
+/**
+ * 본부처럼 급한 일인지 붙인다(docs/protocol.md "급한 일"): 세션이 멈춘 질문·허락·입력, 사람의 부름, 리뷰 요청,
+ * 오늘 날짜 할 일은 급하고, 경보와 마지막 답변은 급하지 않다. 데모의 날짜 할 일은 "오늘"이라 급하다.
+ */
+function demoUrgent(seed: TaskSeed): boolean {
+  return seed.kind !== "alert" && seed.kind !== "reply";
+}
+
 function actionsFor(seed: TaskSeed): TaskAction[] {
   const base: TaskAction[] = ["focus"];
   if (seed.choices || seed.source.kind === "session") base.push("answer");
@@ -396,6 +404,7 @@ export function buildSnapshot(
         actions: actionsFor(s),
         choices: s.choices,
         url: s.url,
+        urgent: demoUrgent(s),
       }),
     )
     .concat(

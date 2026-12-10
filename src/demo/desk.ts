@@ -305,6 +305,8 @@ export function deskTasks(
       since: w.since ? parseWhen(w.since) : now,
       actions: ["focus", "answer", "snooze"],
       choices: deskChoices(w),
+      // 본부와 같다: 세션을 멈춘 기다림(blocks)만 급하다(docs/protocol.md "급한 일")
+      urgent: w.blocks === true,
       ...(url ? { url } : {}),
     };
   });
