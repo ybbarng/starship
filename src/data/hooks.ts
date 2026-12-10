@@ -7,6 +7,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useMemo } from "react";
+import { type PerfView, readPerfResponse } from "@/protocol/perf";
 import { RelayResponse } from "@/protocol/relay";
 import {
   type SecureAckBody,
@@ -207,6 +208,35 @@ export function useRelays(enabled: boolean) {
     },
     enabled,
     refetchInterval: 10_000,
+  });
+}
+
+/**
+ * 맥 성능(/perf). 비서가 60초 동안 같은 답을 주니 1분마다만 묻는다.
+ * 탭이 안 보이면 묻지 않는다(react-query 기본: refetchIntervalInBackground false). 실패하면 서버가 준 이유를 오류 글로.
+ */
+export const PERF_REFETCH_MS = 60_000;
+
+export function usePerf() {
+  return useQuery({
+    queryKey: ["perf"],
+    queryFn: async (): Promise<PerfView> => {
+      const res = await fetch("/api/v1/perf", { cache: "no-store" });
+      const body: unknown = await res.json().catch(() => null);
+      if (!res.ok) {
+        const error =
+          typeof body === "object" && body && "error" in body
+            ? String((body as { error: unknown }).error)
+            : `맥 성능 ${res.status}`;
+        throw new Error(error);
+      }
+      return readPerfResponse(body);
+    },
+    refetchInterval: PERF_REFETCH_MS,
+    refetchIntervalInBackground: false,
+    // 창으로 돌아올 때마다 묻지 않게: 1분 안에 받은 값은 그대로 쓴다
+    staleTime: PERF_REFETCH_MS,
+    placeholderData: (prev) => prev,
   });
 }
 
