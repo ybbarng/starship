@@ -23,12 +23,20 @@ import {
   type Level,
   memLevel,
   memUseText,
+  pressureHourText,
   pressureLevel,
+  pressureSlots,
   type SummaryRow,
   summaryRows,
   swapLevel,
 } from "@/perf/view";
-import type { Perf, PerfApp, PerfNow, PerfView } from "@/protocol/perf";
+import type {
+  MemPressure,
+  Perf,
+  PerfApp,
+  PerfNow,
+  PerfView,
+} from "@/protocol/perf";
 import cockpit from "@/protos/cockpit/cockpit.module.css";
 import { FilePane } from "@/ui/files/FilePane";
 import { syncViewParam } from "@/ui/files/viewParam";
@@ -301,6 +309,133 @@ function Bar({
   );
 }
 
+/**
+ * 메모리 압력 % 시간별 그래프(2026-12-10 사용자 요청: 눈으로 높다 낮다를 알 수 있게).
+ * 시간마다 최소~최대를 세로 막대로, 평균을 흰 가로선으로 긋는다. 세로축은 0~100 고정이다(축이 움직이면 높낮이를 못 잰다).
+ * macOS는 경고·위험 기준 %를 공개하지 않아 기준선을 긋지 않는다. 막대에 마우스를 올리면 그 시간 최소·최대·평균.
+ */
+function PressureChart({
+  mp,
+  nowPct,
+  at,
+}: {
+  mp: MemPressure;
+  nowPct?: number;
+  at: number;
+}) {
+  const [span, setSpan] = useState<24 | 168>(24);
+  const slots = pressureSlots(mp.hourly, span, at);
+  const range = span === 24 ? mp.last24h : mp.last7d;
+  const spanLabel = span === 24 ? "24시간" : "7일";
+  const W = 240;
+  const H = 100;
+  const step = W / slots.length;
+  const bw = Math.max(1, step * (span === 24 ? 0.7 : 0.85));
+  return (
+    <div className="flex flex-col gap-1.5" data-perf-pressure>
+      <span className="flex items-baseline justify-between">
+        <span className="text-white/70">메모리 압력</span>
+        <span className="flex gap-1 text-[11px]">
+          {([24, 168] as const).map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => setSpan(s)}
+              aria-pressed={span === s}
+              className={`rounded px-1.5 py-0.5 ${span === s ? "bg-white/15 text-white/90" : "text-white/50 hover:text-white/80"}`}
+            >
+              {s === 24 ? "24시간" : "7일"}
+            </button>
+          ))}
+        </span>
+      </span>
+      <span className="tabular-nums text-white/85">
+        {nowPct !== undefined && (
+          <>
+            지금 <b className="font-semibold">{Math.round(nowPct)}%</b>
+          </>
+        )}
+        {range && (
+          <span className="text-white/60">
+            {nowPct !== undefined ? " · " : ""}
+            {spanLabel} 최소 {Math.round(range.min)}% · 최대{" "}
+            {Math.round(range.max)}%
+          </span>
+        )}
+      </span>
+      <div className="flex gap-1.5">
+        <span className="flex h-20 flex-col justify-between text-right text-[10px] leading-none text-white/40 tabular-nums">
+          <span>100</span>
+          <span>50</span>
+          <span>0</span>
+        </span>
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          preserveAspectRatio="none"
+          className="h-20 w-full rounded bg-white/[0.04]"
+          role="img"
+          aria-label={`메모리 압력 시간별 최소·최대, 최근 ${spanLabel}`}
+        >
+          {[25, 50, 75].map((y) => (
+            <line
+              key={y}
+              x1={0}
+              x2={W}
+              y1={y}
+              y2={y}
+              stroke="rgba(255,255,255,0.08)"
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
+          {slots.map((s, i) => {
+            if (!s.h) return null;
+            const x = i * step + (step - bw) / 2;
+            const top = H - s.h.max;
+            const height = Math.max(1.5, s.h.max - s.h.min);
+            return (
+              <g key={s.hour}>
+                <title>{pressureHourText(s.h)}</title>
+                <rect
+                  x={i * step}
+                  y={0}
+                  width={step}
+                  height={H}
+                  fill="transparent"
+                />
+                <rect
+                  x={x}
+                  y={Math.min(top, H - 1.5)}
+                  width={bw}
+                  height={height}
+                  rx={Math.min(1.5, bw / 2)}
+                  fill="#a58cff"
+                  opacity={0.75}
+                />
+                <line
+                  x1={x}
+                  x2={x + bw}
+                  y1={H - s.h.avg}
+                  y2={H - s.h.avg}
+                  stroke="#ffffff"
+                  strokeWidth={1.5}
+                  vectorEffect="non-scaling-stroke"
+                />
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+      <span className="flex justify-between pl-6 text-[10.5px] text-white/40">
+        <span>{spanLabel} 전</span>
+        <span>지금</span>
+      </span>
+      <span className="text-[11.5px] text-white/50">
+        높을수록 빠듯해요 · 막대는 시간마다 최소~최대, 흰 선은 평균
+      </span>
+    </div>
+  );
+}
+
 /** CPU 반원 게이지. 60%·85% 자리에 눈금 */
 function CpuGauge({ pct, level }: { pct: number; level: Level }) {
   const r = 40;
@@ -433,6 +568,13 @@ function NowGrid({ n, perf }: { n: PerfNow; perf: Perf }) {
                 캐시는 빼고 앱이 실제로 쓰는 양이에요
               </span>
             </div>
+            {perf.memPressure && (
+              <PressureChart
+                mp={perf.memPressure}
+                nowPct={use.pressurePct}
+                at={perf.at}
+              />
+            )}
             {swapMb !== undefined && (
               <p className="flex items-baseline justify-between">
                 <span className="text-white/70">스왑</span>

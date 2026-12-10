@@ -10,9 +10,12 @@ import {
   diskText,
   gbLabel,
   headline,
+  kstHourKey,
   memLevel,
   memUseText,
+  pressureHourText,
   pressureLevel,
+  pressureSlots,
   summaryRows,
   swapLevel,
 } from "./view";
@@ -110,6 +113,17 @@ describe("글 만들기", () => {
     expect(memUseText(6.2, 8)).toBe("8.0GB 중 6.2GB 사용");
   });
 
+  it("압력 막대 글에 그 시간의 최소·최대·평균을 적는다", () => {
+    expect(
+      pressureHourText({
+        hour: "2026-12-10T08",
+        min: 30,
+        max: 41.4,
+        avg: 35.6,
+      }),
+    ).toBe("12-10 8시 · 최소 30% · 최대 41% · 평균 36%");
+  });
+
   it("지난 1분 송수신 바이트를 KB·MB로 적는다", () => {
     expect(bytesLabel(641_979)).toBe("627KB");
     expect(bytesLabel(1_208_785)).toBe("1.2MB");
@@ -125,6 +139,38 @@ describe("글 만들기", () => {
   it("막대는 가장 많이 쓴 프로그램을 끝으로 두되 코어 하나보다 짧게 잡지 않는다", () => {
     expect(appRatio(98.9, 197.8)).toBe(0.5);
     expect(appRatio(20, 40)).toBe(0.2);
+  });
+});
+
+describe("pressureSlots", () => {
+  // 2026-12-10 18:13 KST = 09:13 UTC
+  const AT_1813 = Date.UTC(2026, 11, 10, 9, 13);
+  const hour = (h: string, v: number) => ({ hour: h, min: v, max: v, avg: v });
+
+  it("시각을 KST 시간 열쇠로 바꾼다", () => {
+    expect(kstHourKey(AT_1813)).toBe("2026-12-10T18");
+    expect(kstHourKey(Date.UTC(2026, 11, 9, 15, 0))).toBe("2026-12-10T00");
+  });
+
+  it("지금이 든 시간까지 거꾸로 칸을 만들고 기록 없는 시간은 빈칸으로 둔다", () => {
+    const slots = pressureSlots(
+      [hour("2026-12-10T15", 40), hour("2026-12-10T18", 36)],
+      4,
+      AT_1813,
+    );
+    expect(slots.map((s) => [s.hour, s.h?.avg])).toEqual([
+      ["2026-12-10T15", 40],
+      ["2026-12-10T16", undefined],
+      ["2026-12-10T17", undefined],
+      ["2026-12-10T18", 36],
+    ]);
+  });
+
+  it("창보다 오래된 시간은 칸에 넣지 않는다", () => {
+    const slots = pressureSlots([hour("2026-12-09T18", 50)], 24, AT_1813);
+    expect(slots).toHaveLength(24);
+    expect(slots[0]?.hour).toBe("2026-12-09T19");
+    expect(slots.some((s) => s.h)).toBe(false);
   });
 });
 

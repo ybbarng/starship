@@ -99,6 +99,35 @@ describe("parsePerf", () => {
     expect(r.ok && r.perf.now?.cpuTotal).toBe(442.2);
   });
 
+  it("메모리 압력 기록은 틀린 시간 항목만 빼고 같은 시간은 앞의 것만 남겨 시간순으로 세운다", () => {
+    const r = parsePerf({
+      at: AT,
+      memPressure: {
+        hourly: [
+          { hour: "2026-12-10T18", min: 30, max: 41, avg: 36 },
+          { hour: "2026-12-10T16", min: 20, max: 25, avg: 22 },
+          { hour: "2026-12-10T18", min: 1, max: 2, avg: 1 },
+          { hour: "2026-12-10 17", min: 1, max: 2, avg: 1 },
+          { hour: "2026-12-10T17", min: 10, max: 120, avg: 50 },
+        ],
+        last24h: { min: 20, max: 41 },
+      },
+    });
+    expect(r.ok && r.perf.memPressure).toEqual({
+      hourly: [
+        { hour: "2026-12-10T16", min: 20, max: 25, avg: 22 },
+        { hour: "2026-12-10T18", min: 30, max: 41, avg: 36 },
+      ],
+      last24h: { min: 20, max: 41 },
+    });
+    expect(r.ok && r.problems).toHaveLength(3);
+  });
+
+  it("메모리 압력 기록이 없으면 칸을 두지 않는다", () => {
+    const r = parsePerf(full());
+    expect(r.ok && r.perf.memPressure).toBeUndefined();
+  });
+
   it("본부의 stale이 참이면 그대로 멈춘 값으로 둔다", () => {
     const body = full();
     body.now.stale = true;

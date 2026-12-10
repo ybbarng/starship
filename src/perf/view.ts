@@ -1,5 +1,5 @@
 // 맥 성능 화면(/perf)의 표시용 계산. 모두 순수 함수다. 화면은 src/ui/perf/PerfPage.tsx, 설명은 docs/perf.md.
-import type { PerfNow, PerfSummary } from "@/protocol/perf";
+import type { PerfNow, PerfSummary, PressureHour } from "@/protocol/perf";
 
 /** 좋음·주의·나쁨. 화면은 색과 글자를 함께 쓴다 */
 export type Level = "ok" | "warn" | "bad";
@@ -70,6 +70,41 @@ export function memLevel(now: PerfNow): Level | undefined {
 /** "36GB 중 28.9GB 사용" */
 export function memUseText(usedGb: number, totalGb: number): string {
   return `${gbText(totalGb)} 중 ${usedGb.toFixed(1)}GB 사용`;
+}
+
+const HOUR_MS = 3_600_000;
+const KST_MS = 9 * HOUR_MS;
+
+/** 밀리초 시각의 KST 시간 열쇠: "2026-12-10T18" */
+export function kstHourKey(ms: number): string {
+  return new Date(ms + KST_MS).toISOString().slice(0, 13);
+}
+
+export type PressureSlot = { hour: string; h?: PressureHour };
+
+/**
+ * 압력 그래프 칸: at이 든 시간까지 거꾸로 hours칸. 기록이 없는 시간은 빈칸으로 두어
+ * 가로축이 실제 시간 간격과 어긋나지 않게 한다.
+ */
+export function pressureSlots(
+  hourly: readonly PressureHour[],
+  hours: number,
+  at: number,
+): PressureSlot[] {
+  const byHour = new Map(hourly.map((h) => [h.hour, h]));
+  const slots: PressureSlot[] = [];
+  for (let i = hours - 1; i >= 0; i--) {
+    const hour = kstHourKey(at - i * HOUR_MS);
+    const h = byHour.get(hour);
+    slots.push(h ? { hour, h } : { hour });
+  }
+  return slots;
+}
+
+/** 막대에 마우스를 올리면 보이는 글: "12-10 18시 · 최소 30% · 최대 41% · 평균 36%" */
+export function pressureHourText(h: PressureHour): string {
+  const [date = "", hh = ""] = h.hour.split("T");
+  return `${date.slice(5)} ${Number(hh)}시 · 최소 ${Math.round(h.min)}% · 최대 ${Math.round(h.max)}% · 평균 ${Math.round(h.avg)}%`;
 }
 
 export function diskLevel(gb: number): Level {

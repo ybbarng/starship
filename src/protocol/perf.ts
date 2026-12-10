@@ -55,6 +55,8 @@ const PerfNowShape = z.object({
       usedGb: Num,
       totalGb: z.number().finite().positive(),
       pressure: opt(z.string().max(20)),
+      /** 메모리 압력 %(0~100, 높을수록 빠듯) = 100 − macOS가 매기는 남은 여유 % */
+      pressurePct: opt(z.number().finite().min(0).max(100)),
     }),
   ).catch(undefined),
   diskFreeGb: OptNum,
@@ -95,12 +97,42 @@ export type PerfSummary = z.infer<typeof PerfSummary>;
 export const PerfReport = DeskView;
 export type PerfReport = DeskView;
 
+const Pct = z.number().finite().min(0).max(100);
+
+/** 한 시간 동안의 메모리 압력 %. hour는 KST 시간 열쇠("2026-12-10T18") */
+export const PressureHour = z
+  .object({
+    hour: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}$/),
+    min: Pct,
+    max: Pct,
+    avg: Pct,
+  })
+  .refine((h) => h.min <= h.avg && h.avg <= h.max, "min ≤ avg ≤ max가 아님");
+export type PressureHour = z.infer<typeof PressureHour>;
+
+const PctRange = z.object({ min: Pct, max: Pct });
+export type PctRange = z.infer<typeof PctRange>;
+
+/** 메모리 압력 기록(최근 7일 시간별)과 24시간·7일 최소·최대. 옛 본부엔 없다 */
+export type MemPressure = {
+  hourly: PressureHour[];
+  last24h?: PctRange;
+  last7d?: PctRange;
+};
+
+const MemPressureShape = z.object({
+  hourly: z.array(z.unknown()).optional(),
+  last24h: opt(PctRange).catch(undefined),
+  last7d: opt(PctRange).catch(undefined),
+});
+
 export type Perf = {
   protocol?: string;
   at: number;
   now?: PerfNow;
   last24h?: PerfSummary;
   last7d?: PerfSummary;
+  memPressure?: MemPressure;
   reports: PerfReport[];
 };
 
@@ -110,8 +142,34 @@ const Envelope = z.object({
   now: z.unknown().optional(),
   last24h: z.unknown().optional(),
   last7d: z.unknown().optional(),
+  memPressure: z.unknown().optional(),
   reports: z.array(z.unknown()).optional(),
 });
+
+/** 겉이 틀리면 통째로 빼고, 시간 항목은 틀린 것만 뺀다. 같은 시간은 앞의 것만, 시간순으로 세운다 */
+function memPressure(
+  raw: unknown,
+  problems: string[],
+): MemPressure | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  const r = MemPressureShape.safeParse(raw);
+  if (!r.success) {
+    problems.push(issues("memPressure", r.error));
+    return undefined;
+  }
+  const hourly = parseEach(
+    r.data.hourly ?? [],
+    PressureHour,
+    "memPressure.hourly",
+    problems,
+    { keyOf: (h) => h.hour },
+  ).sort((a, b) => (a.hour < b.hour ? -1 : a.hour > b.hour ? 1 : 0));
+  return {
+    hourly,
+    ...(r.data.last24h ? { last24h: r.data.last24h } : {}),
+    ...(r.data.last7d ? { last7d: r.data.last7d } : {}),
+  };
+}
 
 export type PerfParse =
   | { ok: true; perf: Perf; problems: string[] }
@@ -179,6 +237,7 @@ export function parsePerf(raw: unknown): PerfParse {
   });
   const last24h = summary(e.last24h, "last24h", problems);
   const last7d = summary(e.last7d, "last7d", problems);
+  const mp = memPressure(e.memPressure, problems);
 
   return {
     ok: true,
@@ -188,6 +247,7 @@ export function parsePerf(raw: unknown): PerfParse {
       ...(now ? { now } : {}),
       ...(last24h ? { last24h } : {}),
       ...(last7d ? { last7d } : {}),
+      ...(mp ? { memPressure: mp } : {}),
       reports,
     },
     problems,
