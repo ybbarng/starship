@@ -1,0 +1,172 @@
+import { describe, expect, it } from "vitest";
+import type { PerfNow } from "@/protocol/perf";
+import {
+  appRatio,
+  bytesLabel,
+  corePct,
+  coreShare,
+  cpuLevel,
+  diskLevel,
+  gbLabel,
+  headline,
+  summaryRows,
+  swapLevel,
+} from "./view";
+
+const AT = 1_796_871_121_000;
+
+function now(over: Partial<PerfNow> = {}): PerfNow {
+  return {
+    at: AT,
+    stale: false,
+    cpuTotal: 312,
+    cores: 10,
+    apps: [],
+    top: [],
+    mem: { freeMb: 443, compressedMb: 7082, swapMb: 512 },
+    diskFreeGb: 53,
+    ...over,
+  };
+}
+
+describe("corePct", () => {
+  it("CPU 합을 코어 수로 나눠 코어 대비 %로 바꾼다", () => {
+    expect(corePct(312, 10)).toBe(31);
+    expect(corePct(442.2, 12)).toBe(37);
+  });
+
+  it("코어 수나 CPU 합을 모르면 없다", () => {
+    expect(corePct(312, undefined)).toBeUndefined();
+    expect(corePct(undefined, 10)).toBeUndefined();
+    expect(corePct(312, 0)).toBeUndefined();
+  });
+});
+
+describe("상태 기준", () => {
+  it("CPU는 60%부터 주의, 85%부터 무거움", () => {
+    expect([59, 60, 84, 85].map(cpuLevel)).toEqual([
+      "ok",
+      "warn",
+      "warn",
+      "bad",
+    ]);
+  });
+
+  it("스왑은 2GB부터 주의, 8GB부터 무거움", () => {
+    expect([2047, 2048, 8191, 8192].map(swapLevel)).toEqual([
+      "ok",
+      "warn",
+      "warn",
+      "bad",
+    ]);
+  });
+
+  it("디스크 여유는 30GB 밑이면 주의, 10GB 밑이면 무거움", () => {
+    expect([30, 29.9, 10, 9.9].map(diskLevel)).toEqual([
+      "ok",
+      "warn",
+      "warn",
+      "bad",
+    ]);
+  });
+});
+
+describe("글 만들기", () => {
+  it("MB를 GB로 적되 10GB부터는 소수점을 뗀다", () => {
+    expect(gbLabel(7082)).toBe("6.9GB");
+    expect(gbLabel(12_800)).toBe("13GB");
+  });
+
+  it("지난 1분 송수신 바이트를 KB·MB로 적는다", () => {
+    expect(bytesLabel(641_979)).toBe("627KB");
+    expect(bytesLabel(1_208_785)).toBe("1.2MB");
+    expect(bytesLabel(800)).toBe("800B");
+  });
+
+  it("프로그램 CPU를 코어 몫으로 적는다", () => {
+    expect(coreShare(197.8)).toBe("코어 2개쯤");
+    expect(coreShare(33.2)).toBe("코어 하나의 33%");
+  });
+
+  it("막대는 가장 많이 쓴 프로그램을 끝으로 두되 코어 하나보다 짧게 잡지 않는다", () => {
+    expect(appRatio(98.9, 197.8)).toBe(0.5);
+    expect(appRatio(20, 40)).toBe(0.2);
+  });
+});
+
+describe("headline", () => {
+  it("모두 기준 안이면 여유 있다고 하고 까닭을 붙이지 않는다", () => {
+    expect(headline(now())).toEqual({
+      level: "ok",
+      text: "여유 있어요",
+      reasons: [],
+    });
+  });
+
+  it("무거운 까닭부터 주의 까닭 순으로 적는다", () => {
+    const h = headline(
+      now({
+        cpuTotal: 700,
+        mem: { swapMb: 9000 },
+        diskFreeGb: 5,
+      }),
+    );
+    expect(h.level).toBe("bad");
+    expect(h.text).toBe("무거워요");
+    expect(h.reasons).toEqual([
+      "스왑 8.8GB",
+      "디스크 5.0GB 남음",
+      "CPU 코어 대비 70%",
+    ]);
+  });
+
+  it("멈춘 값이면 숫자로 판단하지 않고 멈췄다고만 한다", () => {
+    const h = headline(now({ stale: true, cpuTotal: 990 }));
+    expect(h).toEqual({
+      level: "warn",
+      text: "멈춘 값이에요",
+      reasons: ["1분 기록이 3분 넘게 새로 오지 않았어요"],
+    });
+  });
+
+  it("지금 값이 없으면 없다고 한다", () => {
+    expect(headline(undefined).text).toBe("지금 값이 없어요");
+  });
+});
+
+describe("summaryRows", () => {
+  it("CPU는 코어 대비 %로 적고 막대 끝을 100%로 둔다", () => {
+    const rows = summaryRows(
+      { cpuAvg: 320.7, cpuMax: 1112.8 },
+      { cpuAvg: 254 },
+      12,
+    );
+    expect(rows.map((r) => r.id)).toEqual(["cpuAvg", "cpuMax"]);
+    expect(rows[0]?.texts).toEqual(["27%", "21%"]);
+    expect(rows[0]?.ratios[1]).toBeCloseTo(254 / 1200, 5);
+    expect(rows[1]?.texts).toEqual(["93%", "-"]);
+    expect(rows[1]?.ratios).toEqual([1112.8 / 1200, 0]);
+  });
+
+  it("코어 수를 모르면 CPU를 합(%) 그대로 적고 두 값 중 큰 쪽을 막대 끝으로 둔다", () => {
+    const rows = summaryRows({ cpuAvg: 300 }, { cpuAvg: 150 }, undefined);
+    expect(rows[0]?.texts).toEqual(["300%", "150%"]);
+    expect(rows[0]?.ratios).toEqual([1, 0.5]);
+  });
+
+  it("두 요약에 다 없는 칸은 줄을 만들지 않고, 디스크 여유는 작을수록 나쁜 값으로 표시한다", () => {
+    const rows = summaryRows(
+      { diskMinGb: 6, drops: 0 },
+      { diskMinGb: 0, drops: 1 },
+      12,
+    );
+    expect(rows.map((r) => [r.id, r.texts, r.lowIsBad ?? false])).toEqual([
+      ["diskMinGb", ["6.0GB", "0.0GB"], true],
+      ["drops", ["0번", "1번"], false],
+    ]);
+  });
+
+  it("요약이 둘 다 없으면 빈 목록", () => {
+    expect(summaryRows(undefined, undefined, 12)).toEqual([]);
+  });
+});
